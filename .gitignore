@@ -1,0 +1,16 @@
+# Client data never leaves the consultant machine
+clients/
+
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Rendered outputs
+*.html
+
+# Test fixtures (anonymised qualifications): local only, even anonymised they can be recognised
+tests/*/fixtures/
