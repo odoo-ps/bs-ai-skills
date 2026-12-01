@@ -12,8 +12,8 @@ All files generated during the sales project must be reachable from Odoo but sto
 ```
 
 ## 2. Type of work
-- `STD`: covered by Odoo standard (configuration, settings, Studio without code).
-- `DEV`: development required (specific module, whatever its size).
+- `STD`: covered by Odoo standard: configuration, settings, or a small customisation done with Studio (e.g. adding a field, adapting a view). When the answer relies on Studio, `Functional answer` says so explicitly (e.g. "Studio customisation: add a field …").
+- `DEV`: development in code (specific module, new or modified logic), anything Studio cannot do.
 - `INTG`: exchange with a third-party system (also fill `Integrations`).
 - `DATA`: data migration or transformation.
 
@@ -31,9 +31,9 @@ For the functional consultant. **10 lines at most.** Factual tone: the content c
   - `[RECOMMENDATION]` simpler or more standard alternative.
   - `[RISK]` functional, technical or adoption risk.
 
-## 5. Colour codes (mandatory, identical to the template)
+## Colour codes (mandatory)
 
-Apply the template formatting to every row written. Font: Inter 10, black `#000000` by default, top alignment, wrap text enabled.
+The skill defines these colours. Apply them to every row written, whatever template is used, even if the file's own formatting differs. Font: Inter 10, black `#000000` by default, top alignment, wrap text enabled. Columns A to O are the visible columns of `Items`; never format hidden columns.
 
 | Element | Formatting |
 |---|---|
@@ -41,13 +41,13 @@ Apply the template formatting to every row written. Font: Inter 10, black `#0000
 | Item rows (columns A to O) | Fill alternating by Excel row number: odd row `#F3F3F3`, even row `#FFFFFF` |
 | `Type of work`, `Must / Nice`, `Adoption Risk` | Bold |
 | `Business need` | `[Short title]` in bold, description in regular |
-| `[ASSUMPTION]` tag and its paragraph | `#0069B4` (tag in bold) |
+| `[ASSUMPTION]` tag and its paragraph | `#4A86E8` (tag in bold) |
 | `[OPEN POINT]` tag and its paragraph | `#FBB130` (tag in bold) |
-| `[RECOMMENDATION]` tag and its paragraph | `#875A7B` (tag in bold) |
-| `[RISK]` tag and its paragraph | `#F15E22` (tag in bold) |
-| Unverified `Functional answer` (§5) | Text outside tags in `#0069B4`; tags keep their own colour |
-| Row 1 (column headers) | Do not modify (fill `#1BB6F9`, white bold text) |
-| `Phase` conditional formatting (`#F4C7C3`) | Do not modify |
+| `[RECOMMENDATION]` tag and its paragraph | `#714B67` (tag in bold) |
+| `[RISK]` tag and its paragraph | `#CC0000` (tag in bold) |
+| Unverified `Functional answer` (odev-code-checks §3) | Text outside tags in `#FC787D`; tags keep their own colour |
+| Row 1 (column headers) | Do not modify (fill `#714B67`, white bold text) |
+| Conditional formatting of `Phase` (`#F4C7C3`) | Do not modify |
 
 Tag colours are rich text within a single cell: in .xlsx, write `Business need` and `Functional answer` as rich text (openpyxl: `CellRichText` / `TextBlock` / `InlineFont`). A tag's colour applies until the next tag or the end of the cell.
 
@@ -59,7 +59,7 @@ Keep one threshold per company rather than per department: avoids a customisatio
 ```
 
 ## 5. Technical Comment
-For the technical consultant, only for `DEV`, `INTG` and `DATA`: models and fields involved, extension points, suggested approach, dependencies, constraints. No estimate in days. Empty for `STD`.
+For the technical consultant, only for `DEV`, `INTG` and `DATA`: models, fields and methods involved, extension points, connectors, volumes, suggested approach, dependencies, constraints. No estimate in days. Empty for `STD`.
 
 ## 6. Sources
 Where the solution was checked: source file as `<repo> <version> · <path>` (odev-code-checks §4) and, when one exists, the documentation page or release note. At least one source per item that is not `To be clarified`; at least one source file for every `STD` answer that relies on an Enterprise app.
@@ -68,7 +68,9 @@ Where the solution was checked: source file as `<repo> <version> · <path>` (ode
 Deeper look at the need and the solution:
 - questions to ask the customer to refine;
 - variants considered and why they were rejected;
-- impacts on other groups or items (reference the `#`).
+- edge cases to check;
+- upsell opportunities (other Odoo apps that would serve the need);
+- impacts on other groups or items (reference the `Ref`).
 
 ## 8. Adoption Risk
 Proposal for the BA to validate:

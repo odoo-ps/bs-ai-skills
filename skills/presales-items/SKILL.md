@@ -5,7 +5,7 @@ description: Fills the Items sheet of the PS Discovery Analysis internal workboo
 
 # Presales items — filling the Items sheet of the Discovery workbook
 
-Skill version: **0.6**
+Skill version: **0.1**
 
 ## Purpose
 
@@ -24,23 +24,25 @@ Detailed rules live in `references/`. Read each file once, at the step that need
 
 | Step | Read |
 | --- | --- |
-| Session start | `references/common/session-start.md` |
+| Session start | `references/common/session-start.md` (gate checks) |
 | Locating the odev worktree (§1.2), then checking any solution | `references/odev-code-checks.md` |
 | Before writing to the workbook | `references/template-structure.md` |
 | Before writing the first item | `references/writing-rules.md` |
 | Opening the file, then before delivering | `references/delivery.md` |
+| Before delivering | `references/handoff.md` |
 
 Hard rules that hold even before those files are read:
-- Find columns by their header (row 1), never by letter.
-- Never fill `Days BA`, `Days DEV`, `Verified by`; never touch the formula columns `Realization Cost (€)`, `Effort (in days)`, nor `Capex`, `Roll-out`, `Logs`.
-- Work on a copy of the file; never overwrite the original, never delete a row.
+- Find columns by their header (row 1, row 4 in `Integrations`), never by letter; compare headers ignoring case and line breaks (whitespace collapsed to one space). Ignore hidden columns: never read, fill or clear them.
+- Never fill `Days BA`, `Days DEV`, `Verified by`; never change the data validations or the conditional formatting.
+- Work on a copy of the file; never overwrite the original, never modify the template in `assets/`, never delete a row.
+- Colours always follow `references/writing-rules.md`, whatever template is used.
 - Every Odoo statement holds in the confirmed version, checked in that version's code; no OCA or third-party module; Enterprise code is never pasted in the workbook.
 
 ---
 
 ## 1. Session start (mandatory, before any analysis)
 
-Apply `references/common/session-start.md` first (Odoo account, Gate 1, data levels).
+Apply `references/common/session-start.md` first (Odoo account, Gate 1, recording consent, data levels). Then ask for the project context below.
 
 ### 1.1 Odoo version
 First question, always:
@@ -48,20 +50,33 @@ First question, always:
 
 If `Readme` > `Odoo version` is already filled, quote the value and ask for confirmation. Analyse nothing until the version is confirmed. Every solution must hold in that version.
 
+In the same message, ask the edition (Community / Enterprise) and the hosting (Online / Odoo.sh / on-premise): Studio, apps and customisation options differ. If unknown: Enterprise, Odoo.sh, flagged `[TO VERIFY]`.
+
 ### 1.2 Odoo source code (odev)
 Once the version is confirmed, locate the odev worktree of that version (`references/odev-code-checks.md` §1) and tell the user which source you will use:
 - **Found** (e.g. `~/odoo/worktrees/19.0/` with `odoo`, `enterprise`, `design-themes`): say so in the context line, `source: odev 19.0`.
-- **Not found or not readable** (no local folder access, worktree missing for this version): say it in one line, ask the user to give access to their `~/odoo` folder or to create the worktree with odev, and offer to continue on the official documentation only. If they continue, every answer that depends on Enterprise code is written in blue.
+- **Not found or not readable** (no local folder access, worktree missing for this version): say it in one line, ask the user to give access to their `~/odoo` folder or to create the worktree with odev, and offer to continue on the official documentation only. If they continue, every answer that depends on Enterprise code is written as unverified (`#FC787D`, `references/writing-rules.md`).
 
 ### 1.3 File and set-up
 Ask in one message for what is missing:
-- The project's **Discovery file**, attached as .xlsx (a copy of the template). Without a file, ask the consultant to attach a copy of the template; never rebuild the structure from scratch.
+- The **workbook to fill**:
+  - the project's Discovery file, attached as .xlsx, if one already exists;
+  - otherwise, ask: "Do you want to load another template? If not, I use the template provided with the skill." Without an answer or another template, use a copy of `assets/presales-items-template.xlsx`.
+  
+  An attached file or another template must have the structure of `references/template-structure.md`; if it differs, list the differences and ask before writing. Never rebuild the structure from scratch. Whatever the file, the colours are those of the skill.
 - The customer documents to analyse.
 - What is missing in `Readme`: Project, Client, Date / Version, People in charge (PD, BA lead, Tech lead, Sales — trigrams).
-- Language of the content (default: French; the template headers stay in English).
+- Language of the content (default: the language of the user's message; the template headers stay in English).
 - Phases (`Settings` > Phasing) and groups (`Settings` > Groups): use those in place, or permission to propose new ones.
 
-`Readme` > `Generated with (agent / version)` = `Claude <model> · skill presales-items v0.6`.
+`Readme` > `Generated with (agent / version)` = `Claude <model> · skill presales-items v<version>`, where `<version>` is the skill version shown at the top of this file.
+
+### Context line
+Open every answer with one line restating the session start: the gate checks (as in `references/common/session-start.md`), then the Odoo version, edition and hosting, the code source, the language. The workbook is an internal document; its `Functional answer` texts are worded so they can be reused for the customer.
+
+```
+Context — Odoo account · Gate 1: confirmed · consent: n/a · data: levels 3–4 only · Odoo 19.0 Enterprise, Odoo.sh · source: odev 19.0 · FR · internal
+```
 
 ### 1.4 Three comprehension questions
 After a first reading of the documents, ask **3 questions** to check your understanding of the scope and the stakes. Wait for the answers before filling.
@@ -75,9 +90,9 @@ Group by group: header row first, then one row per need, following `references/t
 | --- | --- |
 | BA (human) | The filled workbook: verification (`Verified by`) and estimate (`Days BA`, `Days DEV`) |
 | Customer offer | The workbook once verified and estimated |
-| Functional specification | `DEV` and `INTG` items, by `#` |
+| Functional specification | `DEV` and `INTG` items, by `Ref` |
 
-Format the hand-off with `references/common/handoff.md`.
+Format the hand-off with `references/handoff.md`.
 
 ---
 
@@ -92,9 +107,4 @@ Odoo 19.0. Here is the project's Discovery file and the customer's specification
 ## Changelog
 | Version | Date | Change | Source |
 | --- | --- | --- | --- |
-| 0.6 | 2026-12-01 | Moved from `mmc-ai-bible` (`discovery-analysis`) to `bs-ai-skills` as `presales-items`: standalone skill, no plugin; header reduced to `name` / `description`, version written in the body; shared rules in `_common/` at the repo root, linked as `references/common` | Decision — PS generalisation |
-| 0.5 | 2026-12-01 | Generalised to the PS department (no MMC-only wording); Drive removed as a source: the Discovery file is attached as .xlsx and the filled copy delivered as a new .xlsx, no Google Sheet round trip; review & feedback block removed for v1, its skill checks moved to `references/delivery.md`; gates unchanged | Decision — PS generalisation |
-| 0.4 | 2026-11-24 | Split for token efficiency: `SKILL.md` keeps the flow, the session start and the hard rules; template structure, writing rules, odev code checks and delivery move to `references/`, each read at the step that needs it (load map). Rules unchanged | Decision TDB |
-| 0.3 | 2026-11-18 | Knowledge base = odev repositories (`odoo`, `enterprise`, `design-themes`) of the confirmed version: worktree located at session start, code checks per module (manifest, models, views, security), read-only git fallback, Enterprise code never pasted, sources cited as `<repo> <version> · <path>` | Decision TDB |
-| 0.2 | 2026-11-04 | Translated to English; no longer triggers on RFP answering; Google Sheet round trip (export, fill, upload); hand-off by `#`; version injected at packaging; `Integrations` layout (headers row 4, rows 5–25, example rows) checked against the template | Skill review, template check |
-| 0.1 | 2026-11-04 | Imported in the repo | Import |
+| 0.1 | 2026-12-01 | First version: fills the `Items` sheet of the Discovery workbook from customer documents, answers checked in the odev code of the confirmed version, template provided in `assets/`, shared guardrails in `_common/` | Initial version |

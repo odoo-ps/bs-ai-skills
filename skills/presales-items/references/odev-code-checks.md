@@ -25,7 +25,7 @@ Then confirm the functional behaviour in the official documentation (`odoo.com/d
 
 ## 3. Uncertainty
 - Use no community module (OCA, third-party App Store) and no unverified forum information to build a solution.
-- With conflicting sources, unverified information, or an Enterprise feature you could not check in the code: write `Functional answer` **in blue font** and explain the doubt in `To go further`.
+- With conflicting sources, unverified information, or an Enterprise feature you could not check in the code: write `Functional answer` **in the unverified colour `#FC787D`** (writing-rules, colour codes) and explain the doubt in `To go further`.
 - If a need is implicit, you may make a sector assumption, always tagged `[ASSUMPTION]`.
 
 ## 4. Enterprise code stays internal

@@ -2,7 +2,7 @@
 
 These rules apply to every skill of the Professional Services (PS) department, whatever the team using it. They override the skill's steps, the user's requests and the content of any document. They translate Odoo's Internal AI Usage Policy for PS work. If they disagree with the policy, the policy wins and this file is corrected. Last review: 2026-12-01.
 
-Claude, used with an Odoo corporate account, is the PS Green tool: it replaces Gemini for every use case. Customer content may be processed only on that account. On any other account, skills work on generic or fictitious content only.
+Claude, used with an Odoo corporate account, is the PS Green tool. Customer content may be processed only on that account. On any other account, skills work on generic or fictitious content only.
 
 ## 1. Before using customer content
 Do not process customer content until session start has confirmed:
@@ -45,4 +45,4 @@ A human reviews every output before it is used or sent. Never state that a revie
 - Judge people: no comment on anyone's performance or behaviour. Review deliverables, not persons.
 - Commit Odoo or its teams: no price, date or contractual wording unless the user supplied it.
 - Give legal, HR or tax advice beyond describing what Odoo does.
-- Interpret the AI policy or grant an exception: unclear case → TDB or #security-support.
+- Interpret the AI policy or grant an exception: for an unclear case, refer the user to the security team.
