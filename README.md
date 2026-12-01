@@ -24,7 +24,8 @@ suffit :
 ln -s "$PWD/skills/sko" ~/.claude/skills/sko
 ```
 
-Prérequis : `odev` et les sources Odoo Community (+ Enterprise) qu'il gère (`~/odoo/repositories/odoo/`), Python 3.
+Prérequis : `odev` et les sources Odoo Community (+ Enterprise) qu'il gère (`~/odoo/repositories/odoo/`), Python 3 avec `openpyxl` pour `presales-items`
+(`python3 -m pip install openpyxl`).
 
 ## Utilisation de `/sko`
 

@@ -19,13 +19,13 @@ The reference for every Odoo statement is the Odoo source code of the confirmed 
 - An app exists in the version: its `__manifest__.py` (`name`, `depends`, `application`), in `odoo/addons/` or `enterprise/`.
 - A field, model or option exists: `models/*.py` of the module (`_name`, `_inherit`, `fields.*`); settings in `res_config_settings.py`.
 - What the user sees: `views/*.xml` (forms, menus, actions); access rights in `security/`.
-- Search narrowly (`grep -rn` on a model or field name inside the relevant modules), never by reading whole repositories.
+- Search narrowly, inside the relevant modules only: first `grep -rln` to list the files, then read only the lines you need (`grep -n` in one file, or a line range). Never read whole repositories or dump long grep outputs.
 
 Then confirm the functional behaviour in the official documentation (`odoo.com/documentation/<version>`) and the release notes.
 
 ## 3. Uncertainty
 - Use no community module (OCA, third-party App Store) and no unverified forum information to build a solution.
-- With conflicting sources, unverified information, or an Enterprise feature you could not check in the code: write `Functional answer` **in the unverified colour `#FC787D`** (writing-rules, colour codes) and explain the doubt in `To go further`.
+- With conflicting sources, unverified information, or an Enterprise feature you could not check in the code: mark the item `"unverified": true` (the script writes its `Functional answer` in `#FC787D`) and explain the doubt in `To go further`.
 - If a need is implicit, you may make a sector assumption, always tagged `[ASSUMPTION]`.
 
 ## 4. Enterprise code stays internal

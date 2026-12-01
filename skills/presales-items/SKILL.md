@@ -5,7 +5,7 @@ description: Fills the Items sheet of the PS Discovery Analysis internal workboo
 
 # Presales items — filling the Items sheet of the Discovery workbook
 
-Skill version: **0.1**
+Skill version: **0.2**
 
 ## Purpose
 
@@ -26,16 +26,13 @@ Detailed rules live in `references/`. Read each file once, at the step that need
 | --- | --- |
 | Session start | `references/common/session-start.md` (gate checks) |
 | Locating the odev worktree (§1.2), then checking any solution | `references/odev-code-checks.md` |
-| Before writing to the workbook | `references/template-structure.md` |
-| Before writing the first item | `references/writing-rules.md` |
-| Opening the file, then before delivering | `references/delivery.md` |
+| Before writing the JSON | `references/template-structure.md`, `references/writing-rules.md` |
+| Before the first fill | `references/delivery.md` |
 | Before delivering | `references/handoff.md` |
 
 Hard rules that hold even before those files are read:
-- Find columns by their header (row 1, row 4 in `Integrations`), never by letter; compare headers ignoring case and line breaks (whitespace collapsed to one space). Ignore hidden columns: never read, fill or clear them.
-- Never fill `Days BA`, `Days DEV`, `Verified by`; never change the data validations or the conditional formatting.
-- Work on a copy of the file; never overwrite the original, never modify the template in `assets/`, never delete a row.
-- Colours always follow `references/writing-rules.md`, whatever template is used.
+- Write the workbook only through `scripts/items.py`, never cell by cell: it keeps the template's structure, colours and checks. The original file and `assets/` are never modified.
+- Never fill `Days BA`, `Days DEV`, `Verified by`; no estimate.
 - Every Odoo statement holds in the confirmed version, checked in that version's code; no OCA or third-party module; Enterprise code is never pasted in the workbook.
 
 ---
@@ -55,7 +52,7 @@ In the same message, ask the edition (Community / Enterprise) and the hosting (O
 ### 1.2 Odoo source code (odev)
 Once the version is confirmed, locate the odev worktree of that version (`references/odev-code-checks.md` §1) and tell the user which source you will use:
 - **Found** (e.g. `~/odoo/worktrees/19.0/` with `odoo`, `enterprise`, `design-themes`): say so in the context line, `source: odev 19.0`.
-- **Not found or not readable** (no local folder access, worktree missing for this version): say it in one line, ask the user to give access to their `~/odoo` folder or to create the worktree with odev, and offer to continue on the official documentation only. If they continue, every answer that depends on Enterprise code is written as unverified (`#FC787D`, `references/writing-rules.md`).
+- **Not found or not readable** (no local folder access, worktree missing for this version): say it in one line, ask the user to give access to their `~/odoo` folder or to create the worktree with odev, and offer to continue on the official documentation only. If they continue, every answer that depends on Enterprise code is marked unverified (written in `#FC787D`).
 
 ### 1.3 File and set-up
 Ask in one message for what is missing:
@@ -63,7 +60,7 @@ Ask in one message for what is missing:
   - the project's Discovery file, attached as .xlsx, if one already exists;
   - otherwise, ask: "Do you want to load another template? If not, I use the template provided with the skill." Without an answer or another template, use a copy of `assets/presales-items-template.xlsx`.
   
-  An attached file or another template must have the structure of `references/template-structure.md`; if it differs, list the differences and ask before writing. Never rebuild the structure from scratch. Whatever the file, the colours are those of the skill.
+  An attached file or another template must have the structure of the provided one; if the script reports a difference, list it and ask before writing. Never rebuild the structure from scratch. Whatever the file, the colours are those of the skill.
 - The customer documents to analyse.
 - What is missing in `Readme`: Project, Client, Date / Version, People in charge (PD, BA lead, Tech lead, Sales — trigrams).
 - Language of the content (default: the language of the user's message; the template headers stay in English).
@@ -83,7 +80,7 @@ After a first reading of the documents, ask **3 questions** to check your unders
 
 ## 2. Filling
 
-Group by group: header row first, then one row per need, following `references/template-structure.md` and `references/writing-rules.md`; check each solution as in `references/odev-code-checks.md` §2. Then run the checks and the final summary of `references/delivery.md`.
+Group by group: header row first, then one item per need, written in the JSON of `references/template-structure.md` following `references/writing-rules.md`; check each solution as in `references/odev-code-checks.md` §2. Then run `scripts/items.py fill`, the manual checks and the final summary of `references/delivery.md`.
 
 ## Hand-off
 | Next step | What to pass on |
@@ -107,4 +104,5 @@ Odoo 19.0. Here is the project's Discovery file and the customer's specification
 ## Changelog
 | Version | Date | Change | Source |
 | --- | --- | --- | --- |
+| 0.2 | 2026-12-01 | Token-friendly: the workbook is written and checked by `scripts/items.py` from a JSON (formatting, lists, capacity, delivery checks, summary counts); colour table and column rules moved into the script; hand-off lists only gap and to-verify items; narrower code searches | Skill review |
 | 0.1 | 2026-12-01 | First version: fills the `Items` sheet of the Discovery workbook from customer documents, answers checked in the odev code of the confirmed version, template provided in `assets/`, shared guardrails in `_common/` | Initial version |

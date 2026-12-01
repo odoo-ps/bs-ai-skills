@@ -31,25 +31,7 @@ For the functional consultant. **10 lines at most.** Factual tone: the content c
   - `[RECOMMENDATION]` simpler or more standard alternative.
   - `[RISK]` functional, technical or adoption risk.
 
-## Colour codes (mandatory)
-
-The skill defines these colours. Apply them to every row written, whatever template is used, even if the file's own formatting differs. Font: Inter 10, black `#000000` by default, top alignment, wrap text enabled. Columns A to O are the visible columns of `Items`; never format hidden columns.
-
-| Element | Formatting |
-|---|---|
-| Group header row (columns A to O) | Fill `#DEF5FF`, all bold |
-| Item rows (columns A to O) | Fill alternating by Excel row number: odd row `#F3F3F3`, even row `#FFFFFF` |
-| `Type of work`, `Must / Nice`, `Adoption Risk` | Bold |
-| `Business need` | `[Short title]` in bold, description in regular |
-| `[ASSUMPTION]` tag and its paragraph | `#4A86E8` (tag in bold) |
-| `[OPEN POINT]` tag and its paragraph | `#FBB130` (tag in bold) |
-| `[RECOMMENDATION]` tag and its paragraph | `#714B67` (tag in bold) |
-| `[RISK]` tag and its paragraph | `#CC0000` (tag in bold) |
-| Unverified `Functional answer` (odev-code-checks §3) | Text outside tags in `#FC787D`; tags keep their own colour |
-| Row 1 (column headers) | Do not modify (fill `#714B67`, white bold text) |
-| Conditional formatting of `Phase` (`#F4C7C3`) | Do not modify |
-
-Tag colours are rich text within a single cell: in .xlsx, write `Business need` and `Functional answer` as rich text (openpyxl: `CellRichText` / `TextBlock` / `InlineFont`). A tag's colour applies until the next tag or the end of the cell.
+Write plain text: `scripts/items.py` applies the colours (each tag and its paragraph in the tag's colour; for `"unverified": true`, the text outside tags in `#FC787D`).
 
 ```
 Native double validation on purchase orders, with one approval threshold per company.
