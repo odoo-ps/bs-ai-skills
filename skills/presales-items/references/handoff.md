@@ -12,11 +12,12 @@ items:
   - id: <Ref of the item in Items, e.g. 14 or 12.1>
     title: <short title from Business need>
     status: <gap | to verify>
+    confidence: <Verified | Partial | Unverified>
     notes: <one line>
 open_questions:
   - <question for the customer or the team>
 ```
 
 - `<version>`: the skill version shown at the top of `SKILL.md`.
-- `items`: only `gap` items (`DEV`, `INTG`, `DATA`) and `to verify` items (`To be clarified`, unverified answers). `STD` items that are verified stay in the workbook only.
+- `items`: only `gap` items (`DEV`, `INTG`, `DATA`) and `to verify` items (`To be clarified`, `Partial` or `Unverified` confidence). `STD` items in `Verified` stay in the workbook only; they are still reviewed by the BA there.
 - Ids are stable: a later step keeps the `Ref` of the item it refines, so the chain from the customer documents to the last deliverable stays traceable.

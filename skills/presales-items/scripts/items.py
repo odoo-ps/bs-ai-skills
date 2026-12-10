@@ -3,18 +3,30 @@
 
   items.py fill <workbook.xlsx> <items.json> <output.xlsx> [--clear-rows 2-12] [--overwrite]
   items.py check <workbook.xlsx>
+  items.py stats <items.json> [--sample 20]
+  items.py merge-tests <items.json> <tests_dir>
 
-fill   writes Readme values, Items rows and Integrations rows from the JSON
-       (format: references/template-structure.md) with the skill's formatting,
-       then checks the result. Nothing is saved if a check fails.
+fill   writes Readme values, Items rows, Integrations rows and, when the JSON has
+       "tests", the Tests sheet (format: references/template-structure.md and
+       references/db-tests.md) with the skill's formatting, then checks the
+       result. Nothing is saved if a check fails.
 check  checks a workbook and prints the counts for the final summary.
+stats  reads the JSON only (before any workbook): confidence counts, what keeps
+       items below Verified, testable items and the test options with estimates.
+merge-tests  merges the sub-agents' tests/*.result.json into the JSON (Sources
+       test: lines, tests entries, Confidence) and lists what is left to decide.
 
 Exit code: 0 OK, 1 check errors, 2 usage or input error.
 """
 import argparse
+import hashlib
 import json
+import math
 import re
 import sys
+import warnings
+import zipfile
+import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
@@ -24,8 +36,12 @@ try:
     from openpyxl.cell.text import InlineFont
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import column_index_from_string
+    from openpyxl.worksheet.datavalidation import DataValidation
 except ImportError:
     sys.exit("openpyxl is missing: run `python3 -m pip install openpyxl`")
+
+# openpyxl drops the list validations Excel stores in extLst; restore_ext_lists() puts them back.
+warnings.filterwarnings("ignore", message="Data Validation extension is not supported")
 
 # Colours of the skill, applied whatever the template (hex RGB).
 BLACK = "000000"
@@ -36,22 +52,46 @@ TAGS = {"ASSUMPTION": "4A86E8", "OPEN POINT": "FBB130", "RECOMMENDATION": "714B6
 FONT_NAME, FONT_SIZE = "Inter", 10
 TAG_RE = re.compile(r"\[(%s)\]" % "|".join(TAGS))
 
+# Confidence levels, in review order (references/odev-code-checks.md §3), and their colour.
+CONFIDENCE = {"Unverified": UNVERIFIED, "Partial": "E69138", "Verified": "38761D"}
+SAMPLE_RATE = 0.10  # share of Verified items the BA also tests in a database
+
 # JSON key -> start of the normalised column header.
 ITEM_COLS = {
     "ref": "ref", "phase": "phase", "group": "group", "related": "r.i.",
     "need": "business need", "type": "type of work", "priority": "must / nice",
     "answer": "functional answer", "technical": "technical comment",
-    "further": "to go further", "sources": "sources", "risk": "adoption risk",
+    "confidence": "confidence", "further": "to go further", "sources": "sources",
+    "risk": "adoption risk",
 }
 HUMAN_COLS = {"days_ba": "days ba", "days_dev": "days dev", "verified_by": "verified by"}
 BOLD_KEYS = ("type", "priority", "risk")
-ITEM_KEYS = set(ITEM_COLS) | {"header", "unverified"}
+ITEM_KEYS = set(ITEM_COLS) | {"header", "untestable"}  # untestable: reason, JSON only
+
+# Test options (references/db-tests.md §2). Estimates to calibrate with the times
+# `merge-tests` reports: writing a test (reading the code included) dominates.
+EST_DB_MINUTES = 1            # measured: 38-43 s to create the database (2026-12-10)
+EST_ITEM_MINUTES = 4          # not measured yet: reading the code + writing + running one test
+EST_ITEM_TOKENS = 20000       # not measured yet: one sub-agent for one item
+EST_MAIN_TOKENS = 1500        # brief + result read by the main agent, per item
+EST_SPREAD = 0.5              # estimates shown as +/- 50 %
+PARALLEL = 3                  # sub-agents at the same time
+TEST_SAMPLE_RATE = 0.20       # default random sample of the testable items
 INTG_COLS = {
     "ref": "ref", "phase": "phase", "software": "software", "description": "description",
     "models": "odoo target model", "direction": "direction", "protocol": "interface protocol",
     "format": "format", "frequency": "frequency", "responsible": "responsible",
     "comment": "comment",
 }
+# Optional database tests (references/db-tests.md): sheet created by the script.
+TESTS_SHEET = "Tests"
+TEST_KEYS = ("ref", "item", "result", "showed", "script")
+TEST_HEADERS = {
+    "EN": ("Ref", "Item", "Result", "What the test showed", "Script"),
+    "FR": ("Ref", "Item", "Résultat", "Ce que le test a montré", "Script"),
+}
+TEST_WIDTHS = (8, 40, 10, 80, 28)
+TEST_RESULTS = {"PASS": CONFIDENCE["Verified"], "FAIL": UNVERIFIED}
 EXAMPLE_MARK = "header line (one per group)"
 ASSETS_DIR = (Path(__file__).resolve().parent.parent / "assets").resolve()
 
@@ -117,6 +157,48 @@ def list_rule(wb, ws, col):
         cells = wb[sheet.strip("'")][rng.replace("$", "")]
         return [text(c.value) for row in cells for c in row if text(c.value)], last
     return None, None
+
+
+NS = {
+    "main": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "rel": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    "x14": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+    "xm": "http://schemas.microsoft.com/office/excel/2006/main",
+}
+
+
+def restore_ext_lists(wb, path):
+    """Re-add the list validations Excel keeps in extLst (lists pointing to another
+    sheet, e.g. Phase and Group -> Settings). openpyxl drops them on load, which
+    would remove the drop-downs from the output and the checks on those columns."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            book = ET.fromstring(z.read("xl/workbook.xml"))
+            rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+            targets = {r.get("Id"): r.get("Target") for r in rels}
+            for sheet in book.iter(f"{{{NS['main']}}}sheet"):
+                target = targets.get(sheet.get(f"{{{NS['rel']}}}id"), "")
+                part = target.lstrip("/") if target.startswith("/") else "xl/" + target
+                if part not in z.namelist() or sheet.get("name") not in wb.sheetnames:
+                    continue
+                ws = wb[sheet.get("name")]
+                have = {str(dv.sqref) for dv in ws.data_validations.dataValidation}
+                for dv in ET.fromstring(z.read(part)).iter(f"{{{NS['x14']}}}dataValidation"):
+                    formula = dv.find("x14:formula1/xm:f", NS)
+                    sqref = dv.find("xm:sqref", NS)
+                    if dv.get("type") != "list" or formula is None or sqref is None or sqref.text in have:
+                        continue
+                    ws.add_data_validation(DataValidation(
+                        type="list", formula1=formula.text, sqref=sqref.text, allow_blank=True,
+                        showErrorMessage=dv.get("showErrorMessage") == "1"))
+    except (KeyError, zipfile.BadZipFile, ET.ParseError) as exc:
+        raise InputError(f"cannot read the lists of {Path(path).name}: {exc}")
+
+
+def open_workbook(path):
+    wb = load_workbook(path, rich_text=True)
+    restore_ext_lists(wb, path)
+    return wb
 
 
 class Sheet:
@@ -203,6 +285,8 @@ def parse_rows(spec):
 
 def check_item_input(i, item):
     where = f"items[{i}]"
+    if "unverified" in item:
+        raise InputError(f"{where}: 'unverified' was replaced by 'confidence' (Verified, Partial, Unverified)")
     unknown = set(item) - ITEM_KEYS
     if unknown:
         raise InputError(f"{where}: unknown keys {sorted(unknown)} (Days BA, Days DEV and Verified by are never filled)")
@@ -212,8 +296,10 @@ def check_item_input(i, item):
     if item.get("header"):
         if item.get("ref") not in (None, ""):
             raise InputError(f"{where}: a group header row has no 'ref'")
+        if text(item.get("confidence")):
+            raise InputError(f"{where}: a group header row has no 'confidence'")
         return
-    for key in ("ref", "group", "type", "priority", "answer"):
+    for key in ("ref", "group", "type", "priority", "answer", "confidence"):
         if text(item.get(key)) == "":
             raise InputError(f"{where}: '{key}' is required")
     title = need.partition("\n")[0].strip()
@@ -242,11 +328,67 @@ def write_item(items, row, item):
         elif key == "need" and not header:
             cell.value = need_rich(str(value))
         elif key == "answer" and not header:
-            cell.value = answer_rich(str(value), bool(values.get("unverified")))
+            cell.value = answer_rich(str(value), values.get("confidence") == "Unverified")
         else:
             cell.value = cell_value(value) if key == "ref" else value
             if key in BOLD_KEYS:
                 cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=True, color="FF" + BLACK)
+            elif key == "confidence":
+                cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=True,
+                                 color="FF" + CONFIDENCE.get(value, BLACK))
+
+
+def item_titles(items):
+    """{ref: short title} from the Business need of each item row."""
+    titles = {}
+    for r in items.used_rows():
+        ref = text(items.get(r, "ref"))
+        if ref:
+            titles[ref] = text(items.get(r, "need")).partition("\n")[0].strip().strip("[]").strip()
+    return titles
+
+
+def write_tests(wb, tests, language, titles):
+    """Write the Tests sheet; a row with the same (ref, script) is replaced."""
+    if language not in TEST_HEADERS:
+        raise InputError(f"'language' must be one of {', '.join(TEST_HEADERS)}, got '{language}'")
+    if TESTS_SHEET in wb.sheetnames:
+        ws = wb[TESTS_SHEET]
+    else:
+        ws = wb.create_sheet(TESTS_SHEET)
+        for i, width in enumerate(TEST_WIDTHS):
+            ws.column_dimensions[chr(ord("A") + i)].width = width
+        ws.freeze_panes = "A2"
+    for c, label in enumerate(TEST_HEADERS[language], start=1):
+        cell = ws.cell(1, c, label)
+        style(cell, HEADER_FILL, bold=True)
+    existing = {(text(ws.cell(r, 1).value), text(ws.cell(r, 5).value)): r
+                for r in range(2, ws.max_row + 1) if text(ws.cell(r, 1).value)}
+    next_row = max(existing.values(), default=1) + 1
+    for i, test in enumerate(tests):
+        where = f"tests[{i}]"
+        unknown = set(test) - set(TEST_KEYS)
+        if unknown:
+            raise InputError(f"{where}: unknown keys {sorted(unknown)}")
+        for key in ("ref", "result", "showed", "script"):
+            if text(test.get(key)) == "":
+                raise InputError(f"{where}: '{key}' is required")
+        ref, result = text(test["ref"]), text(test["result"]).upper()
+        if result not in TEST_RESULTS:
+            raise InputError(f"{where}: result must be PASS or FAIL, got '{test['result']}'")
+        if ref not in titles:
+            raise InputError(f"{where}: ref {ref} is not an item")
+        key = (ref, text(test["script"]))
+        if key in existing:
+            row = existing[key]
+        else:
+            row, next_row = next_row, next_row + 1
+            existing[key] = row
+        values = (cell_value(ref), text(test.get("item")) or titles[ref], result, text(test["showed"]), key[1])
+        for c, value in enumerate(values, start=1):
+            cell = ws.cell(row, c, value)
+            style(cell, row_fill(row), bold=(c == 3))
+        ws.cell(row, 3).font = Font(name=FONT_NAME, size=FONT_SIZE, bold=True, color="FF" + TEST_RESULTS[result])
 
 
 def fill(args):
@@ -262,7 +404,7 @@ def fill(args):
     except (OSError, ValueError) as exc:
         raise InputError(f"cannot read {args.items}: {exc}")
 
-    wb = load_workbook(src, rich_text=True)
+    wb = open_workbook(src)
     items = Sheet(wb, "Items", ITEM_COLS, HUMAN_COLS)
 
     for row in parse_rows(args.clear_rows) if args.clear_rows else []:
@@ -314,6 +456,10 @@ def fill(args):
                 value = entry.get(key)
                 intg.ws.cell(row, col).value = None if value in (None, "") else (cell_value(value) if key == "ref" else value)
 
+    tests = data.get("tests") or []
+    if tests:
+        write_tests(wb, tests, text(data.get("language") or "EN").upper(), item_titles(items))
+
     errors, summary = check_workbook(wb)
     if errors:
         print("NOT SAVED: fix the JSON and run again", *errors, sep="\n- ")
@@ -326,11 +472,78 @@ def fill(args):
 
 # ---------------------------------------------------------------- check
 
-def is_unverified(value):
-    if not isinstance(value, CellRichText):
-        return False
-    return any(isinstance(b, TextBlock) and b.font is not None and b.font.color is not None
-               and str(b.font.color.rgb).upper().endswith(UNVERIFIED) for b in value)
+def source_kinds(sources):
+    """Kinds of proof cited in Sources, one per line: 'code: …', 'doc: …'."""
+    return {line.split(":", 1)[0].strip().lower() for line in sources.splitlines() if ":" in line}
+
+
+def test_lines(sources):
+    """{script: result} of the 'test: <script> · <database> · PASS|FAIL' lines of Sources."""
+    found = {}
+    for line in sources.splitlines():
+        kind, _, rest = line.partition(":")
+        if kind.strip().lower() == "test" and rest.strip():
+            parts = [p.strip() for p in rest.split("·")]
+            found[parts[0]] = parts[-1].upper() if len(parts) > 1 else ""
+    return found
+
+
+def confidence_errors(label, level, priority, answer, sources):
+    tests = test_lines(sources)
+    bad = [s for s, res in tests.items() if res not in TEST_RESULTS]
+    if bad:
+        return [f"{label}: test line for {', '.join(bad)} must end with '· PASS' or '· FAIL'"]
+    if "FAIL" in tests.values() and level != "Unverified":
+        return [f"{label}: a failed test makes the item Unverified"]
+    if level == "Verified":
+        kinds = source_kinds(sources)
+        if "code" not in kinds:
+            return [f"{label}: Verified without a 'code:' line in Sources"]
+        if "doc" not in kinds and "PASS" not in tests.values():
+            return [f"{label}: Verified without a 'doc:' line or a passed 'test:' line in Sources"]
+        tags = [t for t in ("[ASSUMPTION]", "[OPEN POINT]") if t in answer]
+        if tags:
+            return [f"{label}: Verified with {' and '.join(tags)} in the answer (Partial at most)"]
+    if priority == "To be clarified" and level != "Unverified":
+        return [f"{label}: To be clarified must be Unverified"]
+    return []
+
+
+def read_tests(wb):
+    """{(ref, script): result} of the Tests sheet, and its errors."""
+    if TESTS_SHEET not in wb.sheetnames:
+        return {}, []
+    ws, rows, errors = wb[TESTS_SHEET], {}, []
+    if norm(ws.cell(1, 1).value) != "ref":
+        return {}, [f"{TESTS_SHEET}: cell A1 must be 'Ref'"]
+    for r in range(2, ws.max_row + 1):
+        values = [text(ws.cell(r, c).value) for c in range(1, len(TEST_KEYS) + 1)]
+        if not any(values):
+            continue
+        ref, _, result, showed, script = values
+        if not (ref and result and showed and script):
+            errors.append(f"{TESTS_SHEET} row {r}: Ref, Result, what the test showed and Script are required")
+        if result not in TEST_RESULTS:
+            errors.append(f"{TESTS_SHEET} row {r}: result must be PASS or FAIL")
+        rows[(ref, script)] = result
+    return rows, errors
+
+
+def stable_sample(pairs, rate):
+    """Stable random sample of (ref, need) pairs: same content, same sample."""
+    if not pairs:
+        return []
+    size = math.ceil(len(pairs) * rate)
+    ranked = sorted(pairs, key=lambda rn: hashlib.sha1(f"{rn[0]}|{rn[1]}".encode()).hexdigest())
+    return sorted((ref for ref, _ in ranked[:size]), key=ref_key)
+
+
+def spot_check(verified):
+    return stable_sample(verified, SAMPLE_RATE)
+
+
+def ref_key(ref):
+    return [int(p) if p.isdigit() else p for p in ref.split(".")]
 
 
 def refs_line(label, refs):
@@ -351,8 +564,13 @@ def check_workbook(wb):
                 if v and v not in allowed:
                     errors.append(f"Integrations row {r}: '{v}' not allowed in {key} ({', '.join(allowed)})")
 
+    sheet_tests, test_errors = read_tests(wb)
+    errors += test_errors
+    cited_tests = {}
+
     refs, by_type, by_group = Counter(), Counter(), Counter()
-    clarify, unverified, assumptions, open_points = [], [], [], []
+    clarify, assumptions, open_points = [], [], []
+    by_level, verified = {level: [] for level in CONFIDENCE}, []
     for r in items.used_rows():
         g = lambda k: text(items.get(r, k))
         ref, need, answer = g("ref"), g("need"), g("answer")
@@ -387,8 +605,20 @@ def check_workbook(wb):
             errors.append(f"{label}: Technical Comment must be empty for STD")
         if g("type") == "INTG" and intg is not None and ref not in intg_refs:
             errors.append(f"{label}: INTG without a row in Integrations")
-        if is_unverified(items.get(r, "answer")):
-            unverified.append(ref)
+        level = g("confidence")
+        if level in by_level:
+            by_level[level].append(ref)
+        elif not level or "confidence" not in items.lists:  # otherwise the list check reported it
+            errors.append(f"{label}: Confidence must be one of {', '.join(CONFIDENCE)}")
+        if level == "Verified":
+            verified.append((ref, need))
+        errors += confidence_errors(label, level, g("priority"), answer, g("sources"))
+        for script, result in test_lines(g("sources")).items():
+            cited_tests[(ref, script)] = result
+            if (ref, script) not in sheet_tests:
+                errors.append(f"{label}: test {script} cited in Sources has no row in {TESTS_SHEET}")
+            elif result in TEST_RESULTS and sheet_tests[(ref, script)] != result:
+                errors.append(f"{label}: test {script} is {result} in Sources, {sheet_tests[(ref, script)]} in {TESTS_SHEET}")
         if "[ASSUMPTION]" in answer:
             assumptions.append(ref)
         if "[OPEN POINT]" in answer:
@@ -396,23 +626,206 @@ def check_workbook(wb):
     errors += [f"Items: ref {ref} used {n} times" for ref, n in refs.items() if n > 1]
     for ref in sorted(intg_refs - set(refs)):
         errors.append(f"Integrations: ref {ref or '(empty)'} is not an item")
+    for ref, script in sorted(set(sheet_tests) - set(cited_tests)):
+        errors.append(f"{TESTS_SHEET}: test {script} (ref {ref}) is not cited in the Sources of item {ref}")
+    passed = sorted({ref for (ref, _), res in sheet_tests.items() if res == "PASS"}, key=ref_key)
+    failed = sorted({ref for (ref, _), res in sheet_tests.items() if res == "FAIL"}, key=ref_key)
 
     summary = "\n".join([
         f"items: {sum(refs.values())} · " + ", ".join(f"{k} {n}" for k, n in sorted(by_type.items())),
         "groups: " + ", ".join(f"{k} {n}" for k, n in by_group.items()),
+        "confidence: " + " · ".join(f"{k} {len(v)}" for k, v in by_level.items()),
+        "review order (every item is reviewed; this sets the order):",
+        "  " + refs_line("1. Unverified", by_level["Unverified"]),
+        "  " + refs_line("2. Partial", by_level["Partial"]),
+        "  " + refs_line("3. Verified", by_level["Verified"]),
+        refs_line(f"spot-check sample ({SAMPLE_RATE:.0%} of Verified, BA reproduces in a database)",
+                  spot_check(verified)),
         refs_line("to be clarified", clarify),
-        refs_line(f"unverified answers (#{UNVERIFIED})", unverified),
         refs_line("items with [ASSUMPTION]", assumptions),
         refs_line("items with [OPEN POINT]", open_points),
-    ])
+    ] + ([
+        f"database tests ({TESTS_SHEET} sheet): {len(sheet_tests)}",
+        "  " + refs_line("PASS", passed),
+        "  " + refs_line("FAIL", failed),
+    ] if sheet_tests else []))
     return errors, summary
 
 
 def check(args):
-    errors, summary = check_workbook(load_workbook(args.workbook, rich_text=True))
+    errors, summary = check_workbook(open_workbook(args.workbook))
     print("ERRORS" if errors else "OK", *errors, sep="\n- " if errors else "\n")
     print(summary)
     return 1 if errors else 0
+
+
+# ---------------------------------------------------------------- stats and tests (JSON only)
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise InputError(f"cannot read {path}: {exc}")
+
+
+def json_items(data):
+    """Validated item entries of the JSON (group header rows left out)."""
+    rows = []
+    for i, item in enumerate(data.get("items") or []):
+        check_item_input(i, item)
+        if not item.get("header"):
+            rows.append(item)
+    return rows
+
+
+def missing_proofs(item):
+    """What keeps an item below Verified, in plain words."""
+    sources, answer = text(item.get("sources")), text(item.get("answer"))
+    kinds, tests = source_kinds(sources), test_lines(sources)
+    missing = []
+    if text(item.get("priority")) == "To be clarified":
+        missing.append("to be clarified")
+    if "code" not in kinds:
+        missing.append("no code")
+    if "doc" not in kinds and "PASS" not in tests.values():
+        missing.append("no doc")
+    missing += [tag.strip("[]").lower() for tag in ("[ASSUMPTION]", "[OPEN POINT]") if tag in answer]
+    if "FAIL" in tests.values():
+        missing.append("failed test")
+    return missing
+
+
+def testable(item):
+    """(True, '') or (False, reason): a test can bring the missing behaviour proof."""
+    sources = text(item.get("sources"))
+    if text(item.get("priority")) == "To be clarified":
+        return False, "to be clarified"
+    if text(item.get("type")) != "STD":
+        return False, f"{text(item.get('type'))}: no standard behaviour to test"
+    if text(item.get("untestable")):
+        return False, text(item["untestable"])
+    if "doc" in source_kinds(sources):
+        return False, "confirmed by the doc"
+    if test_lines(sources):
+        return False, "already tested"
+    return True, ""
+
+
+def modules_of(items):
+    """Odoo modules named in the code: lines (addons/<module>/… or <module>/…)."""
+    modules = set()
+    for item in items:
+        for line in text(item.get("sources")).splitlines():
+            kind, _, rest = line.partition(":")
+            if kind.strip().lower() != "code" or "·" not in rest:
+                continue
+            path = rest.split("·", 1)[1].strip().split()[0]
+            parts = [p for p in path.split("/") if p]
+            if parts[:1] == ["addons"]:
+                parts = parts[1:]
+            if parts and re.fullmatch(r"[a-z0-9_]+", parts[0]):
+                modules.add(parts[0])
+    return sorted(modules)
+
+
+def estimate(n):
+    if not n:
+        return "—"
+    minutes = EST_DB_MINUTES + math.ceil(n / PARALLEL) * EST_ITEM_MINUTES
+    tokens = n * (EST_ITEM_TOKENS + EST_MAIN_TOKENS)
+    lo, hi = 1 - EST_SPREAD, 1 + EST_SPREAD
+    return (f"~{max(1, round(minutes * lo))}–{round(minutes * hi)} min · "
+            f"~{round(tokens * lo / 1000)}k–{round(tokens * hi / 1000)}k tokens")
+
+
+def stats(args):
+    data = read_json(args.items)
+    items = json_items(data)
+    errors = []
+    for item in items:
+        errors += confidence_errors(f"ref {item['ref']}", text(item.get("confidence")), text(item.get("priority")),
+                                    text(item.get("answer")), text(item.get("sources")))
+    levels = {level: [text(i["ref"]) for i in items if text(i.get("confidence")) == level] for level in CONFIDENCE}
+    gaps = Counter(m for i in items if text(i.get("confidence")) != "Verified" for m in missing_proofs(i))
+    candidates, excluded = [], Counter()
+    for item in items:
+        ok, reason = testable(item)
+        if ok:
+            candidates.append(item)
+        elif text(item.get("confidence")) != "Verified":
+            excluded[reason] += 1
+    refs = [text(i["ref"]) for i in candidates]
+    sample = stable_sample([(text(i["ref"]), text(i["need"])) for i in candidates], args.sample / 100)
+
+    print("ERRORS" if errors else "OK", *errors, sep="\n- " if errors else "\n")
+    print(f"items: {len(items)} · " + " · ".join(f"{k} {len(v)}" for k, v in levels.items()))
+    print("what keeps items below Verified: " + (", ".join(f"{k} {n}" for k, n in gaps.most_common()) or "nothing"))
+    print("  " + refs_line("Unverified", levels["Unverified"]))
+    print("  " + refs_line("Partial", levels["Partial"]))
+    print(refs_line("testable (STD, no doc, no test yet)", refs))
+    if excluded:
+        print("not testable: " + ", ".join(f"{k} {n}" for k, n in excluded.most_common()))
+    print(f"\ntest options (estimates to calibrate: {EST_ITEM_MINUTES} min and {EST_ITEM_TOKENS // 1000}k tokens "
+          f"per item, {PARALLEL} sub-agents in parallel, ±{EST_SPREAD:.0%}):")
+    print("  A. no test: 0 items")
+    print(f"  B. all testable items: {len(refs)} items · {estimate(len(refs))}")
+    print(f"  C. random sample {args.sample:g} %: {len(sample)} items (refs {', '.join(sample) or '—'}) · {estimate(len(sample))}")
+    print(f"  D. items chosen by the user: per item {estimate(1)}")
+    print("modules for B: " + (", ".join(modules_of(candidates)) or "—"))
+    return 1 if errors else 0
+
+
+def merge_tests(args):
+    """Merge the sub-agents' tests/*.result.json into the JSON (in place)."""
+    path = Path(args.items)
+    data = read_json(path)
+    items = {text(i.get("ref")): i for i in json_items(data)}
+    tests = data.setdefault("tests", [])
+    files = sorted(Path(args.tests_dir).glob("*.result.json"))
+    if not files:
+        raise InputError(f"no *.result.json in {args.tests_dir}")
+    report, actions, minutes = [], [], 0.0
+    for f in files:
+        r = read_json(f)
+        ref, result = text(r.get("ref")), text(r.get("result")).upper()
+        if ref not in items:
+            raise InputError(f"{f.name}: ref {ref or '(empty)'} is not an item")
+        if r.get("missing_modules"):
+            actions.append(f"ref {ref}: not run, modules to install: {', '.join(r['missing_modules'])}")
+            continue
+        for key in ("script", "database", "showed"):
+            if not text(r.get(key)):
+                raise InputError(f"{f.name}: '{key}' is required")
+        if result not in TEST_RESULTS:
+            raise InputError(f"{f.name}: result must be PASS or FAIL")
+        item, script = items[ref], text(r["script"])
+        lines = [l for l in text(item.get("sources")).splitlines()
+                 if not (l.partition(":")[0].strip().lower() == "test"
+                         and l.partition(":")[2].split("·")[0].strip() == script)]
+        item["sources"] = "\n".join(lines + [f"test: {script} · {text(r['database'])} · {result}"])
+        tests[:] = [t for t in tests if (text(t.get("ref")), text(t.get("script"))) != (ref, script)]
+        tests.append({"ref": item["ref"], "result": result, "script": script, "showed": text(r["showed"])})
+        before = text(item.get("confidence"))
+        if result == "FAIL":
+            item["confidence"] = "Unverified"
+            actions.append(f"ref {ref}: FAIL — correct the answer or explain the gap in To go further")
+        elif not confidence_errors("", "Verified", text(item.get("priority")), text(item.get("answer")), item["sources"]):
+            item["confidence"] = "Verified"
+        if text(r.get("changed_after_fail")):
+            actions.append(f"ref {ref}: test changed after a failure — {text(r['changed_after_fail'])} (say it in the final summary)")
+        if text(r.get("proposed_answer")):
+            actions.append(f"ref {ref}: answer to review — proposed: {text(r['proposed_answer'])}")
+        minutes += float(r.get("minutes") or 0)
+        why = "" if item["confidence"] == "Verified" or result == "FAIL" else f" ({', '.join(missing_proofs(item))})"
+        report.append(f"ref {ref}: {result} · {before} -> {item['confidence']}{why}")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"merged {len(report)} results into {path.name}", *report, sep="\n  ")
+    if actions:
+        print("to do by the main agent:", *actions, sep="\n  ")
+    if minutes:
+        print(f"time reported by the sub-agents: {minutes:.0f} min for {len(report)} items "
+              f"(estimate per item: {EST_ITEM_MINUTES} min)")
+    return 0
 
 
 def main():
@@ -426,9 +839,16 @@ def main():
     p.add_argument("--overwrite", action="store_true")
     p = sub.add_parser("check")
     p.add_argument("workbook")
+    p = sub.add_parser("stats")
+    p.add_argument("items")
+    p.add_argument("--sample", type=float, default=TEST_SAMPLE_RATE * 100, help="random sample size in %% (default 20)")
+    p = sub.add_parser("merge-tests")
+    p.add_argument("items")
+    p.add_argument("tests_dir")
     args = parser.parse_args()
+    commands = {"fill": fill, "check": check, "stats": stats, "merge-tests": merge_tests}
     try:
-        return fill(args) if args.command == "fill" else check(args)
+        return commands[args.command](args)
     except InputError as exc:
         print(f"INPUT ERROR: {exc}", file=sys.stderr)
         return 2

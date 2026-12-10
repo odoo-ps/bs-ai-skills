@@ -31,7 +31,7 @@ For the functional consultant. **10 lines at most.** Factual tone: the content c
   - `[RECOMMENDATION]` simpler or more standard alternative.
   - `[RISK]` functional, technical or adoption risk.
 
-Write plain text: `scripts/items.py` applies the colours (each tag and its paragraph in the tag's colour; for `"unverified": true`, the text outside tags in `#FC787D`).
+Write plain text: `scripts/items.py` applies the colours (each tag and its paragraph in the tag's colour; for `"confidence": "Unverified"`, the text outside tags in `#FC787D`).
 
 ```
 Native double validation on purchase orders, with one approval threshold per company.
@@ -44,7 +44,17 @@ Keep one threshold per company rather than per department: avoids a customisatio
 For the technical consultant, only for `DEV`, `INTG` and `DATA`: models, fields and methods involved, extension points, connectors, volumes, suggested approach, dependencies, constraints. No estimate in days. Empty for `STD`.
 
 ## 6. Sources
-Where the solution was checked: source file as `<repo> <version> · <path>` (odev-code-checks §4) and, when one exists, the documentation page or release note. At least one source per item that is not `To be clarified`; at least one source file for every `STD` answer that relies on an Enterprise app.
+Where the solution was checked, one proof per line, each starting with its kind (odev-code-checks §4):
+
+```
+code: odoo 20.0 · addons/purchase/models/res_config_settings.py
+doc: https://www.odoo.com/documentation/20.0/applications/inventory_and_mrp/purchase.html
+test: tests/ref-12.py · odev 20.0 Enterprise · PASS
+```
+
+The `test:` line only exists when the user accepted the database tests (references/db-tests.md).
+
+At least one source per item that is not `To be clarified`; at least one `code:` line for every `STD` answer that relies on an Enterprise app. The lines set the highest `Confidence` the item can have (§9).
 
 ## 7. To go further
 Deeper look at the need and the solution:
@@ -59,3 +69,6 @@ Proposal for the BA to validate:
 - `Low`: process unchanged or simplified for the user.
 - `Medium`: new way of working for one team.
 - `High`: cross-team change, strong break with the current situation, or dependence on user discipline.
+
+## 9. Confidence
+`Verified` · `Partial` · `Unverified`, set from what was checked (odev-code-checks §3), never from how sure the answer sounds. For `Partial` and `Unverified`, `To go further` says what is missing.
