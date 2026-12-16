@@ -6,7 +6,7 @@ Read before the first fill.
 - Source: the file chosen at session start (`SKILL.md` §1.3): the project file attached, another template loaded by the user, or `assets/presales-items-template.xlsx`. The script only reads it.
 - Output: a new file, `<original name> — Claude <date>.xlsx`, or `Discovery Analysis — <Client> — Claude <date>.xlsx` from a template. The consultant reviews it and replaces the original.
 - Never read or write the file from a shared drive. If the consultant points to an online spreadsheet, ask them to export it as .xlsx and attach it.
-- Keep the JSON next to the output while working; to correct, edit the JSON and run `fill` again from the same source with `--overwrite`.
+- Keep the JSON next to the output while working; to correct, edit the JSON and run `fill` again from the same source with `--overwrite`. Once the output has been handed to the consultants, the JSON is out of date: for new documents, start again from their latest workbook (references/add-documents.md).
 - Run `fill` only after `items.py stats` and the test step (references/db-tests.md), even when the user chose no test.
 - Database tests (optional): the scripts and their `.result.json` stay in `tests/` next to the output, so the BA can read and run them again.
 
@@ -19,7 +19,7 @@ python3 <skill>/scripts/items.py check <output.xlsx>
 ```
 
 - `fill` writes the JSON with the skill's formatting, then runs `check`; if `check` fails, nothing is saved. Exit code 0 OK, 1 check errors, 2 input error.
-- `check` verifies: example rows cleared, values within the lists (including `Phase` and `Group`), `Must` with a `Phase`, `[OPEN POINT]` on every `To be clarified`, `Technical Comment` empty for `STD`, `Days BA` / `Days DEV` / `Verified by` empty, every `INTG` item in `Integrations`, unique `Ref`, capacity, the `Confidence` rules (odev-code-checks §3), and that the `Tests` sheet matches the `test:` lines of `Sources`. It prints the counts used in §4, the review order and the spot-check sample.
+- `check` verifies: example rows cleared, values within the lists (including `Phase` and `Group`), `Must` with a `Phase`, `[OPEN POINT]` on every `To be clarified`, `Technical Comment` empty for `STD`, every `INTG` item in `Integrations`, unique `Ref`, capacity, the `Confidence` rules (odev-code-checks §3), and that the `Tests` sheet matches the `test:` lines of `Sources`. It prints the counts used in §4, the review order and the spot-check sample. `Days BA` / `Days DEV` / `Verified by` are never written by the script (the JSON has no such keys); when consultants already filled them, `check` counts those items.
 
 ## 3. Checks the script cannot make
 - every need in the customer documents is covered by at least one item;

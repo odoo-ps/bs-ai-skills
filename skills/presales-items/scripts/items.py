@@ -3,7 +3,8 @@
 
   items.py fill <workbook.xlsx> <items.json> <output.xlsx> [--clear-rows 2-12] [--overwrite]
   items.py check <workbook.xlsx>
-  items.py stats <items.json> [--sample 20]
+  items.py export <workbook.xlsx> <items.json> [--overwrite]
+  items.py stats <items.json> [--sample 20] [--base <workbook.xlsx>]
   items.py merge-tests <items.json> <tests_dir>
 
 fill   writes Readme values, Items rows, Integrations rows and, when the JSON has
@@ -11,8 +12,12 @@ fill   writes Readme values, Items rows, Integrations rows and, when the JSON ha
        references/db-tests.md) with the skill's formatting, then checks the
        result. Nothing is saved if a check fails.
 check  checks a workbook and prints the counts for the final summary.
+export writes the Items, Integrations and Tests of an existing workbook as the
+       JSON of fill, to add documents to it (references/add-documents.md).
 stats  reads the JSON only (before any workbook): confidence counts, what keeps
        items below Verified, testable items and the test options with estimates.
+       With --base, compares the JSON with the existing workbook: new, changed
+       and missing items; the test options then cover new and changed items only.
 merge-tests  merges the sub-agents' tests/*.result.json into the JSON (Sources
        test: lines, tests entries, Confidence) and lists what is left to decide.
 
@@ -283,7 +288,8 @@ def parse_rows(spec):
     return range(int(m.group(1)), int(m.group(2)) + 1)
 
 
-def check_item_input(i, item):
+def check_item_input(i, item, kept_drop=()):
+    """kept_drop: refs already marked Drop by the BA in the workbook (kept as they are)."""
     where = f"items[{i}]"
     if "unverified" in item:
         raise InputError(f"{where}: 'unverified' was replaced by 'confidence' (Verified, Partial, Unverified)")
@@ -305,7 +311,7 @@ def check_item_input(i, item):
     title = need.partition("\n")[0].strip()
     if not (title.startswith("[") and title.endswith("]")):
         raise InputError(f"{where} (ref {item['ref']}): 'need' must start with '[Short title]' on its own line")
-    if item["priority"] == "Drop":
+    if item["priority"] == "Drop" and text(item["ref"]) not in kept_drop:
         raise InputError(f"{where}: 'Drop' is reserved for the BA")
 
 
@@ -423,16 +429,25 @@ def fill(args):
             ws.cell(labels[norm(label)], 3).value = value
 
     existing = {text(items.get(r, "ref")): r for r in items.used_rows() if text(items.get(r, "ref"))}
+    kept_drop = {ref for ref, r in existing.items() if text(items.get(r, "priority")) == "Drop"}
+    # Group header rows have no Ref: an existing one is matched by its group (one header per group).
+    headers = {}
+    for r in items.used_rows():
+        if not text(items.get(r, "ref")) and text(items.get(r, "group")):
+            headers.setdefault(norm(items.get(r, "group")), r)
     next_row = max(items.used_rows(), default=items.header_row) + 1
     seen = set()
     for i, item in enumerate(data.get("items") or []):
-        check_item_input(i, item)
+        check_item_input(i, item, kept_drop)
         ref = text(item.get("ref"))
         if ref:
             if ref in seen:
                 raise InputError(f"items[{i}]: ref {ref} used twice in the JSON")
             seen.add(ref)
-        if ref in existing:
+        group = norm(item.get("group"))
+        if item.get("header") and group in headers:
+            row = headers.pop(group)
+        elif ref in existing:
             row = existing[ref]
         else:
             row, next_row = next_row, next_row + 1
@@ -443,6 +458,12 @@ def fill(args):
     intg_rows = data.get("integrations") or []
     if intg_rows:
         intg = Sheet(wb, "Integrations", INTG_COLS)
+        # The rows of a ref given in the JSON replace that ref's rows: no duplicates when adding documents.
+        replaced = {text(e.get("ref")) for e in intg_rows}
+        for r in intg.used_rows():
+            if text(intg.get(r, "ref")) in replaced:
+                for col in intg.visible:
+                    intg.ws.cell(r, col).value = None
         free = [r for r in range(intg.header_row + 1, intg.last_row + 1) if intg.is_empty(r)]
         if len(free) < len(intg_rows):
             raise InputError(f"Integrations: {len(intg_rows)} rows to write, {len(free)} free up to row {intg.last_row}; ask the user to extend the range")
@@ -570,7 +591,7 @@ def check_workbook(wb):
 
     refs, by_type, by_group = Counter(), Counter(), Counter()
     clarify, assumptions, open_points = [], [], []
-    by_level, verified = {level: [] for level in CONFIDENCE}, []
+    by_level, verified, estimated = {level: [] for level in CONFIDENCE}, [], []
     for r in items.used_rows():
         g = lambda k: text(items.get(r, k))
         ref, need, answer = g("ref"), g("need"), g("answer")
@@ -579,9 +600,8 @@ def check_workbook(wb):
             errors.append(f"{label}: beyond the lists (last row {items.last_row})")
         if EXAMPLE_MARK in need.lower():
             errors.append(f"{label}: example row of the template left")
-        for key in HUMAN_COLS:
-            if g(key):
-                errors.append(f"{label}: {HUMAN_COLS[key]} must stay empty")
+        if ref and any(g(key) for key in HUMAN_COLS):
+            estimated.append(ref)  # filled by the consultants; the script never writes these columns
         for key, allowed in items.lists.items():
             if key in HUMAN_COLS:
                 continue
@@ -645,6 +665,8 @@ def check_workbook(wb):
         refs_line("items with [ASSUMPTION]", assumptions),
         refs_line("items with [OPEN POINT]", open_points),
     ] + ([
+        f"estimated by the consultants (Days BA, Days DEV or Verified by filled): {len(estimated)}",
+    ] if estimated else []) + ([
         f"database tests ({TESTS_SHEET} sheet): {len(sheet_tests)}",
         "  " + refs_line("PASS", passed),
         "  " + refs_line("FAIL", failed),
@@ -659,6 +681,91 @@ def check(args):
     return 1 if errors else 0
 
 
+# ---------------------------------------------------------------- export (adding documents)
+
+def json_value(value):
+    """Cell value as written in the JSON: rich text as plain text, whole numbers as int."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, (int, float)):
+        return value
+    return text(value)
+
+
+def read_workbook(wb):
+    """Items, Integrations and Tests of a workbook, in the JSON format of fill,
+    and {ref: True} for the items the consultants already estimated."""
+    items = Sheet(wb, "Items", ITEM_COLS, HUMAN_COLS)
+    rows, estimated = [], {}
+    for r in items.used_rows():
+        if EXAMPLE_MARK in text(items.get(r, "need")).lower():
+            continue  # example row of the template
+        entry = {}
+        for key in ITEM_COLS:
+            value = json_value(items.get(r, key))
+            if value != "":
+                entry[key] = value
+        ref = text(entry.get("ref"))
+        if not ref:
+            entry = {"header": True, **entry}
+        elif any(text(items.get(r, key)) for key in HUMAN_COLS):
+            estimated[ref] = True
+        rows.append(entry)
+    data = {"items": rows}
+    if "Integrations" in wb.sheetnames:
+        intg = Sheet(wb, "Integrations", INTG_COLS)
+        data["integrations"] = [
+            {k: v for k in INTG_COLS if (v := json_value(intg.get(r, k))) != ""}
+            for r in intg.used_rows()]
+    if TESTS_SHEET in wb.sheetnames:
+        ws = wb[TESTS_SHEET]
+        header = text(ws.cell(1, 3).value)
+        data["language"] = next((lang for lang, h in TEST_HEADERS.items() if h[2] == header), "EN")
+        data["tests"] = []
+        for r in range(2, ws.max_row + 1):
+            values = [ws.cell(r, c).value for c in range(1, len(TEST_KEYS) + 1)]
+            if any(text(v) for v in values):
+                data["tests"].append({k: json_value(v) for k, v in zip(TEST_KEYS, values) if text(v)})
+    return data, estimated
+
+
+def export(args):
+    out = Path(args.items)
+    if out.exists() and not args.overwrite:
+        raise InputError(f"{out.name} exists: choose another name or pass --overwrite")
+    data, estimated = read_workbook(open_workbook(args.workbook))
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    items = [i for i in data["items"] if not i.get("header")]
+    refs = [text(i["ref"]) for i in items]
+    numbers = [int(r) for r in refs if r.isdigit()]
+    print(f"Exported: {out}")
+    print(f"items: {len(items)} · group headers: {len(data['items']) - len(items)} · "
+          f"integrations: {len(data.get('integrations', []))} · tests: {len(data.get('tests', []))}")
+    print(f"next free ref: {max(numbers, default=0) + 1}")
+    print(refs_line("estimated by the consultants (never change their columns)", sorted(estimated, key=ref_key)))
+    print(refs_line("Drop (set by the BA, keep as is)",
+                    [text(i["ref"]) for i in items if text(i.get("priority")) == "Drop"]))
+    return 0
+
+
+COMPARED = [k for k in ITEM_COLS if k != "ref"]
+
+
+def compare(base_items, new_items):
+    """New, changed ({ref: [keys]}) and missing refs between the workbook and the JSON."""
+    base = {text(i["ref"]): i for i in base_items}
+    new = {text(i["ref"]): i for i in new_items}
+    same = lambda a, b: norm(a) == norm(b)
+    changed = {}
+    for ref in base.keys() & new.keys():
+        keys = [k for k in COMPARED if not same(base[ref].get(k), new[ref].get(k))]
+        if keys:
+            changed[ref] = keys
+    added = sorted(new.keys() - base.keys(), key=ref_key)
+    missing = sorted(base.keys() - new.keys(), key=ref_key)
+    return added, changed, missing
+
+
 # ---------------------------------------------------------------- stats and tests (JSON only)
 
 def read_json(path):
@@ -668,11 +775,11 @@ def read_json(path):
         raise InputError(f"cannot read {path}: {exc}")
 
 
-def json_items(data):
+def json_items(data, kept_drop=()):
     """Validated item entries of the JSON (group header rows left out)."""
     rows = []
     for i, item in enumerate(data.get("items") or []):
-        check_item_input(i, item)
+        check_item_input(i, item, kept_drop)
         if not item.get("header"):
             rows.append(item)
     return rows
@@ -695,8 +802,9 @@ def missing_proofs(item):
     return missing
 
 
-def testable(item):
-    """(True, '') or (False, reason): a test can bring the missing behaviour proof."""
+def testable(item, retest=False):
+    """(True, '') or (False, reason): a test can bring the missing behaviour proof.
+    retest: the answer changed after a test, which may no longer prove it."""
     sources = text(item.get("sources"))
     if text(item.get("priority")) == "To be clarified":
         return False, "to be clarified"
@@ -706,7 +814,7 @@ def testable(item):
         return False, text(item["untestable"])
     if "doc" in source_kinds(sources):
         return False, "confirmed by the doc"
-    if test_lines(sources):
+    if test_lines(sources) and not retest:
         return False, "already tested"
     return True, ""
 
@@ -740,16 +848,35 @@ def estimate(n):
 
 def stats(args):
     data = read_json(args.items)
-    items = json_items(data)
+    base, estimated, kept_drop = None, {}, ()
+    if args.base:
+        base_data, estimated = read_workbook(open_workbook(args.base))
+        base = [i for i in base_data["items"] if not i.get("header")]
+        kept_drop = {text(i["ref"]) for i in base if text(i.get("priority")) == "Drop"}
+    items = json_items(data, kept_drop)
     errors = []
     for item in items:
         errors += confidence_errors(f"ref {item['ref']}", text(item.get("confidence")), text(item.get("priority")),
                                     text(item.get("answer")), text(item.get("sources")))
+    scope, retest = None, set()
+    if base is not None:
+        added, changed, missing = compare(base, items)
+        by_ref = {text(i["ref"]): i for i in items}
+        errors += [f"ref {ref}: in the workbook, missing from the JSON (never remove a row; ask the user)"
+                   for ref in missing]
+        errors += [f"ref {ref}: new item without a 'source:' line in Sources (the document it comes from)"
+                   for ref in added if "source" not in source_kinds(text(by_ref[ref].get("sources")))]
+        retest = {ref for ref, keys in changed.items()
+                  if "answer" in keys and test_lines(text(by_ref[ref].get("sources")))}
+        scope = set(added) | set(changed)
     levels = {level: [text(i["ref"]) for i in items if text(i.get("confidence")) == level] for level in CONFIDENCE}
     gaps = Counter(m for i in items if text(i.get("confidence")) != "Verified" for m in missing_proofs(i))
     candidates, excluded = [], Counter()
     for item in items:
-        ok, reason = testable(item)
+        ref = text(item["ref"])
+        if scope is not None and ref not in scope:
+            continue
+        ok, reason = testable(item, retest=ref in retest)
         if ok:
             candidates.append(item)
         elif text(item.get("confidence")) != "Verified":
@@ -762,6 +889,17 @@ def stats(args):
     print("what keeps items below Verified: " + (", ".join(f"{k} {n}" for k, n in gaps.most_common()) or "nothing"))
     print("  " + refs_line("Unverified", levels["Unverified"]))
     print("  " + refs_line("Partial", levels["Partial"]))
+    if base is not None:
+        print(f"\ncompared with {Path(args.base).name}: {len(added)} new · {len(changed)} changed · "
+              f"{len(items) - len(added) - len(changed)} unchanged")
+        print("  " + refs_line("new", added))
+        print(f"  changed: {len(changed)}" + "".join(
+            f"\n    ref {ref}: {', '.join(keys)}" for ref, keys in sorted(changed.items(), key=lambda kv: ref_key(kv[0]))))
+        print("  " + refs_line("estimate to review by the consultants (changed after estimation)",
+                               sorted((r for r in changed if r in estimated), key=ref_key)))
+        print("  " + refs_line("answer changed after a test (test again, or remove its test: line)",
+                               sorted(retest, key=ref_key)))
+        print("test options below: new and changed items only")
     print(refs_line("testable (STD, no doc, no test yet)", refs))
     if excluded:
         print("not testable: " + ", ".join(f"{k} {n}" for k, n in excluded.most_common()))
@@ -779,7 +917,9 @@ def merge_tests(args):
     """Merge the sub-agents' tests/*.result.json into the JSON (in place)."""
     path = Path(args.items)
     data = read_json(path)
-    items = {text(i.get("ref")): i for i in json_items(data)}
+    # Drop accepted: only the BA sets it (in the workbook), and tests never change the priority.
+    every_ref = {text(i.get("ref")) for i in data.get("items") or []}
+    items = {text(i.get("ref")): i for i in json_items(data, kept_drop=every_ref)}
     tests = data.setdefault("tests", [])
     files = sorted(Path(args.tests_dir).glob("*.result.json"))
     if not files:
@@ -842,11 +982,16 @@ def main():
     p = sub.add_parser("stats")
     p.add_argument("items")
     p.add_argument("--sample", type=float, default=TEST_SAMPLE_RATE * 100, help="random sample size in %% (default 20)")
+    p.add_argument("--base", help="existing workbook the JSON adds documents to (references/add-documents.md)")
     p = sub.add_parser("merge-tests")
     p.add_argument("items")
     p.add_argument("tests_dir")
+    p = sub.add_parser("export")
+    p.add_argument("workbook")
+    p.add_argument("items")
+    p.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
-    commands = {"fill": fill, "check": check, "stats": stats, "merge-tests": merge_tests}
+    commands = {"fill": fill, "check": check, "stats": stats, "merge-tests": merge_tests, "export": export}
     try:
         return commands[args.command](args)
     except InputError as exc:

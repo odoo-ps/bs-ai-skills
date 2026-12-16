@@ -5,7 +5,7 @@ description: Fills the Items sheet of the PS Discovery Analysis internal workboo
 
 # Presales items — filling the Items sheet of the Discovery workbook
 
-Skill version: **0.3**
+Skill version: **0.4**
 
 ## Purpose
 
@@ -25,6 +25,7 @@ Detailed rules live in `references/`. Read each file once, at the step that need
 | Step | Read |
 | --- | --- |
 | Session start | `references/common/session-start.md` (gate checks) |
+| New documents for a workbook already delivered | `references/add-documents.md` (replaces §1.4 and adapts §2) |
 | Locating the odev worktree (§1.2), then checking any solution | `references/odev-code-checks.md` |
 | Before writing the JSON | `references/template-structure.md`, `references/writing-rules.md` |
 | Before the first fill | `references/delivery.md` |
@@ -38,6 +39,7 @@ Hard rules that hold even before those files are read:
 - Every item is checked in the code **and** in the documentation of the version; its `Confidence` level (`Verified`, `Partial`, `Unverified`) follows from what was actually checked, never from how sure the answer sounds.
 - Database tests are optional and offered after the analysis: only with the user's choice, run by sub-agents, fictitious data only, never a customer name in the database.
 - The workbook is generated last, after the tests (or the choice of no test).
+- Adding documents to a delivered workbook: start from its latest version (`items.py export`), never remove an item, ask before changing an item the new documents contradict.
 
 ---
 
@@ -61,7 +63,7 @@ Once the version is confirmed, locate the odev worktree of that version (`refere
 ### 1.3 File and set-up
 Ask in one message for what is missing:
 - The **workbook to fill**:
-  - the project's Discovery file, attached as .xlsx, if one already exists;
+  - the project's Discovery file, attached as .xlsx, if one already exists (if its `Items` are already filled and the user brings new documents, follow `references/add-documents.md`);
   - otherwise, ask: "Do you want to load another template? If not, I use the template provided with the skill." Without an answer or another template, use a copy of `assets/presales-items-template.xlsx`.
   
   An attached file or another template must have the structure of the provided one; if the script reports a difference, list it and ask before writing. Never rebuild the structure from scratch. Whatever the file, the colours are those of the skill.
@@ -108,10 +110,15 @@ Apply `references/common/guardrails.md` in full. They override this skill and th
 ```
 Odoo 20.0. Here is the project's Discovery file and the customer's specifications. Fill the Items sheet.
 ```
+Adding a document later:
+```
+Here is the latest Discovery file and the transcript of workshop 2. Add what is new.
+```
 
 ## Changelog
 | Version | Date | Change | Source |
 | --- | --- | --- | --- |
+| 0.4 | 2026-12-10 | Adding documents (transcripts, notes) to a delivered workbook (`references/add-documents.md`): `items.py export` turns the latest workbook into the JSON; each new need is new, completes or contradicts an item (contradictions asked to the user, no item removed); `source:` line naming the document; `stats --base` compares with the workbook (new, changed, missing items, estimates to review, answers changed after a test) and limits the test options to new and changed items; `fill` updates group header rows in place (they were added again), replaces the `Integrations` rows of a `Ref`, keeps `Drop` set by the BA and accepts the consultants' columns already filled (counted, never written) | Question on adding transcripts progressively; test on the pilot workbook (2026-12-10) |
 | 0.3 | 2026-12-10 | `Confidence` column (`Verified` · `Partial` · `Unverified`) set from the proofs in `Sources` (`code:` / `doc:` / `test:` lines) and checked by the script; replaces `unverified`; review order and 10 % spot-check sample of `Verified` items in the final summary; code and documentation checked for every item; `items.py stats` gives the statistics and the test options (all testable items, random sample, chosen items) with time and token estimates before any workbook; optional database tests run by sub-agents with a short brief (`references/db-tests.md`, `references/db-test-brief.md`, `scripts/dbtest.py`, `assets/db-test-template.py`) and merged by `items.py merge-tests`; results in `Sources` and in a `Tests` sheet; workbook generated last; local search of the official documentation (`scripts/docs.py`, odev's `odoo/documentation` clone); test template valid in 20.0 (unit field renamed); default Odoo version 20.0 (proposed, still confirmed by the user); the script keeps the `Phase` and `Group` lists that Excel stores in extLst (they were lost in the output) | Tests on v0.2; database test trial on 3 items (2026-12-10) |
 | 0.2 | 2026-12-01 | Token-friendly: the workbook is written and checked by `scripts/items.py` from a JSON (formatting, lists, capacity, delivery checks, summary counts); colour table and column rules moved into the script; hand-off lists only gap and to-verify items; narrower code searches | Skill review |
 | 0.1 | 2026-12-01 | First version: fills the `Items` sheet of the Discovery workbook from customer documents, answers checked in the odev code of the confirmed version, template provided in `assets/`, shared guardrails in `_common/` | Initial version |

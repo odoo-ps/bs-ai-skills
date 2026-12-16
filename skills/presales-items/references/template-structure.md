@@ -41,7 +41,7 @@ The template provided with the skill is `assets/presales-items-template.xlsx` (s
 | `related` | `R.I.` | `ref` of the items this one depends on (`3, 12`). |
 | `need` | `Business need` | writing-rules §1. |
 | `type` | `Type of work` | `STD` · `DEV` · `INTG` · `DATA` — writing-rules §2. |
-| `priority` | `Must / Nice` | `Must` · `Nice` · `To be clarified` — writing-rules §3. Never `Drop` (BA only). |
+| `priority` | `Must / Nice` | `Must` · `Nice` · `To be clarified` — writing-rules §3. Never `Drop` (BA only); a `Drop` already in the workbook is kept as is. |
 | `answer` | `Functional answer` | writing-rules §4. |
 | `technical` | `Technical Comment` | writing-rules §5. |
 | `confidence` | `Confidence` | `Verified` · `Partial` · `Unverified` — odev-code-checks §3. Required on every item, never on a group header row. `Unverified` writes the `Functional answer` in `#FC787D`. |
@@ -52,11 +52,13 @@ The template provided with the skill is `assets/presales-items-template.xlsx` (s
 
 `Days BA`, `Days DEV`, `Verified by` have no key: they are never filled.
 
-**Group header row** (`"header": true`, no `ref`): first row of each group. `need`: the end-to-end process covered, then `Diagram: [link to add]`. `answer`: high-level solution and the Odoo apps to set up. The script sets `STD` and `Must`.
+**Group header row** (`"header": true`, no `ref`): first row of each group. `need`: the end-to-end process covered, then `Diagram: [link to add]`. `answer`: high-level solution and the Odoo apps to set up. The script sets `STD` and `Must`. A header row whose group already has one in the workbook replaces it.
 
 **Readme**: keys are the labels of column B. Project and Client come from the customer documents (never the template's placeholders). Date / Version: today · v0.1 draft, or the next version if the file was already delivered. People in charge (`Project Director (PD)`, `BA lead`, `Tech lead`, `Sales`): trigrams given by the user; keep those already filled.
 
-**Integrations**: one entry per interface of each `INTG` item. `direction`: `IN` or `OUT`; `responsible`: `Odoo` · `Client` · `Third Party`, omitted if unknown.
+**Integrations**: one entry per interface of each `INTG` item. `direction`: `IN` or `OUT`; `responsible`: `Odoo` · `Client` · `Third Party`, omitted if unknown. The entries of a `ref` replace the rows of that `ref` already in the sheet.
+
+**Existing workbook**: `items.py export <workbook.xlsx> <items.json>` writes its Items, Integrations and Tests in this format (references/add-documents.md).
 
 **Settings**: only add phases or groups the user validated, in the file, before running the script.
 

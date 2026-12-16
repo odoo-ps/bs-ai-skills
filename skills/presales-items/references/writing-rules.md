@@ -54,6 +54,8 @@ test: tests/ref-12.py · odev 20.0 Enterprise · PASS
 
 The `test:` line only exists when the user accepted the database tests (references/db-tests.md).
 
+When documents are added to a delivered workbook (references/add-documents.md), every new or edited item also gets a line naming the customer document it comes from: `source: workshop 2 transcript (2026-12-10)`. It is not a proof and does not change the `Confidence`.
+
 At least one source per item that is not `To be clarified`; at least one `code:` line for every `STD` answer that relies on an Enterprise app. The lines set the highest `Confidence` the item can have (§9).
 
 ## 7. To go further
