@@ -7,6 +7,7 @@ Skills Claude Code de l'équipe QuickStart, au format de `odoo-ps/ps-ai-skills` 
 |---|---|---|---|
 | [`sko`](skills/sko/SKILL.md) | `/sko` | 1. Préparation du KO1 | Qualif + notes de passation → référentiel projet, faisabilité vérifiée dans le code, adéquation du pack, guide KO1, agenda et email client |
 | [`presales-items`](skills/presales-items/SKILL.md) | `/presales-items` | Avant-vente / analyse | Documents client (cahier des charges, notes d'atelier, transcriptions) → onglet `Items` du classeur Discovery Analysis rempli : un besoin par ligne, réponse Odoo vérifiée dans le code de la version confirmée, sans estimation |
+| [`strong-promise-prototype`](skills/strong-promise-prototype/SKILL.md) | `/strong-promise-prototype` | Avant-vente / prototype | Inputs variés (transcriptions, documents client, notes) → prototype Odoo construit étape par étape dans une session `odev ai` : besoin cadré, plan, build, données de démo chargeables, tests, push Odoo.sh, dossier projet (« brain ») indexé ; garde-fous prototype et onboarding optionnel |
 
 Règles communes à toutes les skills dans `_common/` : garde-fous et contrôles de démarrage de session (gates)
 avant tout contenu client. Une skill les lit via le lien `references/common` → `../../../_common` : garder ce lien en créant une
