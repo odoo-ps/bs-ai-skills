@@ -7,7 +7,7 @@ description:
     database. Standard first, Studio only with a Custom plan, never code. Use for /demo, 'build phase N', or once
     the phasing of /kickoff is final."
 metadata:
-    version: "1.0"
+    version: "1.1"
 ---
 
 # /demo — a ready test database per phase
@@ -28,6 +28,7 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 |---|---|---|
 | `references/build.md` | steps 2–5 | odev commands, the client's version, modules, pitfalls met, server, dump |
 | `references/data.md` | step 3 | fictitious data shaped on the client, what a phase needs to feel alive |
+| `references/decisions.md` | step 1 | decision cards: options, lines of code, recommendation; recording; dev folder |
 | `references/customize.md` | step 3, only when the phase needs more than settings | Studio rules, inherited views, development |
 | `references/sheet.md` | step 6 | the PDF: test scenarios, then the set-up |
 | `assets/sheet.html` | step 6 | the PDF's layout, to fill |
@@ -37,8 +38,10 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 0. **Phase 2 and later: get the database back** with `run.py restore <client folder>`: the latest dump, or a rebuild
    that replays `.demo/phase*.py` when no dump is usable. Never start a later phase from an empty database.
-1. **Ask what a wow needs, no more.** The real choices the KO1 left open, usually 3 to 8, grouped and answerable
-   by yes/no in everyday words ("I record the brew in two steps: yes?"). Start step 2 meanwhile.
+1. **Let the consultant decide** (`references/decisions.md`): one decision card per point that is not plain
+   standard, with every option in the order standard → Studio → development, each with its effort, lines of code,
+   plan and upkeep, and a recommendation; plain choices as yes/no questions. Start step 2 meanwhile; build step 3
+   from the answers (recorded in `.demo/decisions.json`).
 2. **Build once, for the whole project** (phase 1 only): every app of every phase in `.phasing.json`, the
    localisation and the language, so each app is set up right the first time: `run.py build qs_<slug> <version>
    <modules> --folder <client folder>` (notes the project in `.demo/project.json`). Later phases reuse this
@@ -55,9 +58,10 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 ## Rules
 
-- **Standard first.** Studio only if the client has the Custom plan (`.sko.json`); otherwise say it and stay
-  standard. Never a Python line: a development is explained (need, why standard and Studio fall short,
-  implications, what the client must approve), never built.
+- **Standard, then Studio, then development**, and the consultant chooses (step 1). Studio only with the Custom
+  plan (`.sko.json`). A small development chosen by the consultant (a computed field) is built in the demo and
+  documented in `<client folder>/developpements/`; a bigger one is described, never built. Nothing reaches the
+  client's database without their written approval.
 - **Never change a base view**: Studio-like changes are inherited views and `x_studio_` fields.
 - **Think of the next phases**: settings that cannot be changed later (chart of accounts, lots, units, valuation)
   are set right now; nothing done here should have to be undone later.
@@ -68,6 +72,9 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 ## Changelog
 
+- 1.1 — decision cards before building (standard → Studio → development, effort, lines of code, plan, upkeep);
+  the build follows the answers, recorded in `.demo/decisions.json`; small developments built in the demo and
+  documented in `developpements/`.
 - 1.0 — first version: one database for the whole project, built once with every app; each phase configures and
   fills it, checks it, dumps it and documents it; helpers in `seed.py` carry the pitfalls met on saas-19.x and stop
   with Odoo's reason instead of leaving a document half done.
