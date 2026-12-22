@@ -9,8 +9,9 @@ clients/
 __pycache__/
 *.py[cod]
 
-# Rendered outputs
+# Rendered outputs (templates of the skills are kept)
 *.html
+!skills/*/assets/*.html
 
 # Test fixtures (anonymised qualifications): local only, even anonymised they can be recognised
 tests/*/fixtures/

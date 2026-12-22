@@ -8,6 +8,7 @@ Claude Code skills of the QuickStart team, in the `odoo-ps/ps-ai-skills` format:
 |---|---|---|---|
 | [`sko`](skills/sko/SKILL.md) | `/sko` | 1. KO1 preparation | Qualification (then handover notes) → one-page PDF brief: salesperson questions, points to check by app, estimate vs pack |
 | [`kickoff`](skills/kickoff/SKILL.md) | `/kickoff` | 2. Kick-off | After `/sko` run 2 → the question guide of the "Kick off 1" task; after the KO1 → the analysis of the notes (blocking points, tricky set-ups, documents), then the phasing slide shown to the client |
+| [`demo`](skills/demo/SKILL.md) | `/demo` | 3. Configuration | One phase at a time → a local test database already configured and filled with fictitious data shaped on the client, and a PDF: scenarios to test, then how to redo the set-up in the client's database |
 
 ## Install
 
@@ -16,6 +17,7 @@ Claude Code loads skills from `~/.claude/skills/` (all projects) or `<project>/.
 ```bash
 ln -s "$PWD/skills/sko" ~/.claude/skills/sko
 ln -s "$PWD/skills/kickoff" ~/.claude/skills/kickoff
+ln -s "$PWD/skills/demo" ~/.claude/skills/demo
 ```
 
 Requirements: `odev` and the Odoo Community (+ Enterprise) sources it manages (`~/odoo/repositories/odoo/`),

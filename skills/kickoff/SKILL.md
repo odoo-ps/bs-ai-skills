@@ -52,6 +52,7 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 4. **After an analysis**, `render.py status <client folder>`: `final` → write `.phasing.json` and render the phasing
    now, without asking; `provisional only` → stop, unless the consultant asked for the phasing (it then carries the
    PROVISIONAL banner by itself).
+   A final phasing is the input of `/demo`, which builds the test database of each phase.
 5. **Report** in 2–3 lines: what was opened, the coverage, what blocks. Never a link the consultant must click:
    the files open by themselves; to open one again, open it.
 

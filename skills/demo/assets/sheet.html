@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{Phase N}} — {{client}}</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.2pt/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2430; margin: 0; }
+  h1 { font-size: 19pt; margin: 0; }
+  .sub { color: #6b7280; font-size: 9.5pt; margin: 2px 0 10px; }
+  .access { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .access div { background: #f6f1f5; border-radius: 6px; padding: 6px 10px; font-size: 9.3pt; }
+  .access b { color: #714b67; }
+  h2 { font-size: 13.5pt; margin: 18px 0 6px; padding: 5px 10px; border-radius: 6px; color: #fff; background: #714b67; page-break-after: avoid; }
+  h2.setup { background: #2a6f97; }
+  h3 { font-size: 11pt; margin: 12px 0 3px; page-break-after: avoid; }
+  .scenario { border-left: 4px solid #714b67; padding: 3px 0 3px 11px; margin: 9px 0; page-break-inside: avoid; }
+  .scenario h3 { margin-top: 0; }
+  ol, ul { margin: 3px 0; padding-left: 19px; } li { margin: 2px 0; }
+  .see { color: #2a9d55; font-weight: 600; }
+  .menu { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8.8pt; background: #f1f2f5; padding: 0 4px; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 8px; page-break-inside: avoid; }
+  th { text-align: left; background: #f1f2f5; padding: 4px 6px; }
+  td { padding: 4px 6px; border-bottom: 1px solid #e6e8ec; vertical-align: top; }
+  .note { background: #fff8ec; border: 1px solid #f0c07a; border-radius: 6px; padding: 6px 10px; font-size: 9.2pt; margin: 8px 0; page-break-inside: avoid; }
+  .ok { background: #effaf3; border: 1px solid #9fd6b3; border-radius: 6px; padding: 6px 10px; font-size: 9.2pt; margin: 8px 0; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+<!-- Fill every {{…}}; keep the classes: .scenario for a test, .see for "You see", .menu for a menu path,
+     .note for what to confirm, .ok for "built for the next phases", h2.setup + .pb to start part 2 on a new page. -->
+<h1>{{Phase N — title}}</h1>
+<div class="sub">{{client}} · test database Odoo {{version}} · fictitious data</div>
+<div class="access">
+  <div><b>Database</b> {{qs_slug_pN}}</div>
+  <div><b>Address</b> http://localhost:8069</div>
+  <div><b>{{Role}}</b> {{login}} / {{login}}</div>
+</div>
+
+<h2>1. {{Test}}</h2>
+<div class="scenario">
+  <h3>A. {{What is done}}</h3>
+  <ol><li>{{<span class="menu">App ▸ Menu</span>: open the record}}</li></ol>
+  <p class="see">{{You see: …}}</p>
+</div>
+<div class="note"><b>{{To show the client and confirm}}:</b> {{…}}</div>
+
+<h2 class="setup pb">2. {{How it is set up}}</h2>
+<h3>1. {{Company and accounting}}</h3>
+<table><tr><th>{{Setting}}</th><th>{{Why}}</th></tr><tr><td>…</td><td>…</td></tr></table>
+<div class="ok"><b>{{Built for the next phases}}:</b> {{…}}</div>
+<h3>{{Fictitious data}}</h3>
+<p>{{…}}</p>
+</body>
+</html>
