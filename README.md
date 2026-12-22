@@ -7,6 +7,7 @@ Claude Code skills of the QuickStart team, in the `odoo-ps/ps-ai-skills` format:
 | Skill | Command | Step | Role |
 |---|---|---|---|
 | [`sko`](skills/sko/SKILL.md) | `/sko` | 1. KO1 preparation | Qualification (then handover notes) → one-page PDF brief: salesperson questions, points to check by app, estimate vs pack |
+| [`kickoff`](skills/kickoff/SKILL.md) | `/kickoff` | 2. Kick-off | Right after `/sko` run 2 → the question guide of the "Kick off 1" task, in the order the business works, copied in one click |
 
 ## Install
 
@@ -14,6 +15,7 @@ Claude Code loads skills from `~/.claude/skills/` (all projects) or `<project>/.
 
 ```bash
 ln -s "$PWD/skills/sko" ~/.claude/skills/sko
+ln -s "$PWD/skills/kickoff" ~/.claude/skills/kickoff
 ```
 
 Requirements: `odev` and the Odoo Community (+ Enterprise) sources it manages (`~/odoo/repositories/odoo/`),
@@ -26,7 +28,7 @@ One command, `/sko`, or none: pasting a qualification or handover notes is enoug
 | When | You paste | Result in `clients/<client>/` |
 |---|---|---|
 | Before the handover | the qualification (text or PDF) | `SKO_<client>.pdf`: questions for the salesperson, points to check, estimate |
-| After the handover | your notes | the same PDF, updated with what the handover changed |
+| After the handover | your notes | the same PDF, updated with what the handover changed, then `KICKOFF_<client>.html`: the kick-off question guide, one click to copy into the task |
 
 ## Repository rules
 
