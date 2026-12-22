@@ -268,3 +268,34 @@ def backdate(record, when):
         cr.execute("UPDATE stock_move_line SET date = %s WHERE move_id IN %s AND state = 'done'",
                    (when, tuple(moves.ids)))
     env.invalidate_all()
+
+
+def studio_field(model, name, label, ttype, compute=None, depends=None, store=True, **vals):
+    """A field as Studio creates it: `x_studio_<name>`, manual, optionally computed by a short formula.
+
+    A computed one is a small development: build it only to show the client what it brings, and list it in the
+    sheet's "Developments, to approve" section with its implications.
+    """
+    field = env['ir.model.fields'].search([('model', '=', model), ('name', '=', f'x_studio_{name}')], limit=1)
+    if field:
+        return field
+    data = {'name': f'x_studio_{name}', 'field_description': label, 'ttype': ttype, 'state': 'manual',
+            'model_id': env['ir.model']._get(model).id, **vals}
+    if compute:
+        data.update(compute=compute, depends=depends or '', store=store, readonly=True)
+    field = env['ir.model.fields'].create(data)
+    if compute and store:
+        # A stored field added afterwards is not computed for the records already there: do it now.
+        records = env[model].with_context(active_test=False).search([])
+        env.add_to_compute(records._fields[field.name], records)
+        records.flush_recordset()
+    return field
+
+
+def studio_view(base_view_xmlid, arch, label):
+    """An inherited view as Studio makes it: the base view is never changed."""
+    base = ref(base_view_xmlid)
+    name = f'Odoo Studio: {base.name} customization ({label})'
+    return _get_or_create('ir.ui.view', [('name', '=', name)], {
+        'name': name, 'type': base.type, 'model': base.model, 'inherit_id': base.id, 'mode': 'extension',
+        'arch': arch, 'priority': 99})

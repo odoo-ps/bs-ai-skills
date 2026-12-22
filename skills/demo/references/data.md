@@ -40,5 +40,6 @@ on.
 - Dates relative to today (`days(-25)`, `days(5)`): the database stays current whenever it is opened.
 - No real person, customer or supplier name of the client; no personal data.
 - Use the `seed.py` helpers: `company`, `user`, `settings`, `category`, `partner`, `product`, `bom`, `location`,
-  `putaway`, `stock`, `purchase`, `manufacture`, `sale`, `lot`, `backdate`, `days`. They look up by name, so a
+  `putaway`, `stock`, `purchase`, `manufacture`, `sale`, `lot`, `backdate`, `days`, and for customisations
+  `studio_field`, `studio_view`. They look up by name, so a
   script can be run again after a fix.

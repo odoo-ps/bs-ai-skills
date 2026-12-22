@@ -19,7 +19,8 @@ Phase number and title, client, version, and the access block: database name, ad
 
 In the order to redo it in the client's database: company and accounting, apps, settings (table: setting, why),
 locations and rules, categories, products (table), bills of materials or other records, Studio changes (field,
-view XML), development blocks if any. Then a "built for the next phases" box, and one line on the fictitious data
+view XML). Then, apart, **"Developments, to approve"**: for each one, what it shows in the demo, its formula and
+view to paste in Studio, its implications, and the standard way to do without it (`customize.md`). Then a "built for the next phases" box, and one line on the fictitious data
 (not to copy into the client's database).
 
 ## Labels
