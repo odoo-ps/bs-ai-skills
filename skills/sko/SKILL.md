@@ -83,7 +83,7 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
    render again. Aim for one page.
 7. **Report** in 3 lines: the PDF's `file://` link (the `open:` line the renderer prints; the PDF also opens by
    itself), pack verdict, the top red point. Run 1: "after the handover, just paste your
-   notes here".
+   notes here". Run 2: then run the `kickoff` skill on the same folder, without asking.
 
 ## Rules
 
