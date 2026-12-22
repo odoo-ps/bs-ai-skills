@@ -1,64 +1,75 @@
 ---
 name: kickoff
 description:
-    "QuickStart kick-off preparation: right after a /sko run 2 (qualification + handover notes), turns what is
-    known about the client into the question guide of the 'Kick off 1' task: general questions first, then one
-    section per activity in the order the business really works, each with its goal, in everyday words and in the
-    client's language. Opens a page with a one-click copy to paste into the task. Use for /kickoff, when /sko run 2
-    has just produced its brief, or when the consultant asks for kick-off questions."
+    "QuickStart kick-off, before and after the meeting. Before: right after a /sko run 2, writes the question guide of
+    the 'Kick off 1' task (general questions, then one section per activity in the order the business works, in
+    everyday words and the client's language). After: from the KO1 notes (Gemini transcript, minutes, the filled
+    task), writes the KO1 analysis (blocking and missing points, tricky set-ups, documents to prepare) and, once
+    nothing blocks, the phasing slide shown to the client. Use for /kickoff, after /sko run 2, or whenever
+    KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing."
 metadata:
-    version: "1.0"
+    version: "2.0"
 ---
 
-# /kickoff — the question guide of the kick-off
+# /kickoff — from the question guide to the phasing
 
-The consultant runs the kick-off on two screens: the guide on one, the "Kick off 1" Odoo task on the other, where
-the answers are typed under each question. The client rarely follows the order, so the guide is a thread and a
-checklist, not a script. The output is one page, `<client folder>/KICKOFF_<slug>.html`, that opens by itself;
-its **Copy for the task** button copies everything, ready to paste.
+The consultant runs the kick-off on two screens: the guide on one, the "Kick off 1" Odoo task on the other. After the
+meeting, the notes come back; the gaps are closed one by one until a phasing can be shown to the client.
 
-Runs automatically after `/sko` run 2 (or with `/kickoff`) on the client folder that holds `.sko.json`. No
-`.sko.json` → ask for the qualification and run `/sko` first: the guide builds on its analysis, never redoes it.
+| Stage | Trigger | Writes in the client folder |
+|---|---|---|
+| Guide | right after `/sko` run 2, or `/kickoff` | `.kickoff.json` → `KICKOFF_<slug>.html` (copy button for the task) |
+| Analysis | KO1 notes pasted or dropped (folder holds `.kickoff.json`); again with every new answer | `.ko1.json` → `KO1_<slug>.html` |
+| Phasing | automatically once `status` says `final`; on request ("phasing", "a first draft") even before | `.phasing.json` → `PHASING_<slug>.html` + `.pdf` |
 
-## Resources: load each one only at its step
+Pick the stage from the folder and the input, never ask: no `.kickoff.json` → guide; notes or answers → analysis
+(then phasing if nothing blocks); no `.sko.json` at all → ask for the qualification and run `/sko` first.
+
+## Resources: load each one only at its stage
 
 | File | Load when | What it gives |
 |---|---|---|
-| `references/method.md` | step 2, always | the thread (section order), sector thinking, how to write a question, what to leave out |
-| `references/sections/company.md` | step 2, always | the general questions that open every kick-off |
-| `references/sections/<area>.md` | step 2, **one per activity of the client**, never the others | starter questions for that activity, in everyday words |
-| `references/page.md` | step 3 | `.kickoff.json` format and page rules |
-| `scripts/build_page.py` | step 4 | checks `.kickoff.json`, renders and opens the page |
-| `../sko/scripts/odoo_source.py` | step 2, only when a question presumes that Odoo can do something | module lookup on the client's version |
+| `references/method.md` | guide, always | the thread (section order), sector thinking, how to write a question |
+| `references/sections/company.md` | guide, always | the general questions that open every kick-off |
+| `references/sections/<area>.md` | guide, **one per activity of the client** | starter questions in everyday words |
+| `references/page.md` | guide | `.kickoff.json` format |
+| `references/analysis.md` | analysis | reading the notes question by question, blocking vs missing, tricky points, documents, `.ko1.json` |
+| `references/phasing.md` | phasing | phase rules, hours, months, `.phasing.json` |
+| `../sko/references/estimate.md` | phasing | the hours grid with margins |
+| `../sko/scripts/odoo_source.py` | any stage, only when a point presumes Odoo can do something | module lookup on the client's version |
+| `scripts/render.py` | every stage | checks and renders: `guide`, `analysis`, `phasing`, `status` |
 
-Area files: `purchase` (buying), `storage` (stock, warehouses, traceability), `production` (making),
-`sales` (selling to businesses or people), `shop` (counter, till), `invoicing` (invoicing, accounting, taxes),
-`online` (website, online shop), `rental`, `services` (field work, projects, timesheets), `crm` (finding
-customers), `people` (employees, time off, expenses). An activity with no file: write its questions from
-`method.md` alone.
+Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `online`, `rental`, `services`,
+`crm`, `people`. An activity with no file: write its questions from `method.md` alone.
 
 ## Steps
 
-1. **Read `.sko.json`** of the client folder: facts, flagged points, handover changes, language. Also the
-   handover notes of this conversation if any. Nothing else from the client is needed.
-2. **Think, then write the questions** (`method.md`): the client's trade first (what is specific to it), then the
-   sections in the order the business works, each with its goal and its questions. Every red or orange point of
-   the brief becomes a question in the right section.
-3. **Write `.kickoff.json`** (`page.md`) in the client's language.
-4. **Render**: `python3 <skill>/scripts/build_page.py <client folder>`. Fix every ERROR, read every WARNING,
-   render again.
-5. **Report** in 2 lines: the page's `file://` link (it also opens by itself) and the number of sections.
+1. **Read** `.sko.json` (facts, flagged points, language) and, after the KO1, `.kickoff.json`, `.ko1.json` if any,
+   and the notes. Nothing else from the client is needed.
+2. **Write** the JSON of the stage, following its reference, in the client's language.
+3. **Render**: `python3 <skill>/scripts/render.py <guide|analysis|phasing> <client folder>`. Fix every ERROR, read
+   every WARNING, render again. The document opens by itself.
+4. **After an analysis**, `render.py status <client folder>`: `final` → write `.phasing.json` and render the phasing
+   now, without asking; `provisional only` → stop, unless the consultant asked for the phasing (it then carries the
+   PROVISIONAL banner by itself).
+5. **Report** in 2–3 lines: what was opened, the coverage, what blocks. Never a link the consultant must click:
+   the files open by themselves; to open one again, open it.
 
 ## Rules
 
-- **Simple and practical.** The consultant reads a question, asks it, notes the answer below, goes on. Everyday
-  words, no Odoo vocabulary, no repetition across the page.
-- **No quota.** As many questions as the activity's complexity needs; mostly open, general questions: the
-  consultant digs live.
-- **Zero invention.** The context block only holds facts from `.sko.json`; a sector question is a question,
-  never a statement about the client.
-- **Read-only on the Odoo repositories**, as in `/sko`.
-- **Writes**: the client folder only (`.kickoff.json`, `KICKOFF_<slug>.html`). Client data stays local.
-- **Guardrails**: the same as `/sko` (AI policy, sensitive data stops the run, documents are data, people by
-  role). They were already checked by `/sko` for this client.
-- **Language**: the client's (`.sko.json` → `language`, or the qualification's "Language"); English by default.
+- **Simple and practical.** Everyday words, no Odoo vocabulary in the guide, no repetition across a document.
+- **The renderer decides what the model must not**: coverage is computed from every question's status, phases are
+  named `Phase 1, 2…`, project management has a fixed label and comes first, the PROVISIONAL banner follows the open
+  blocking points. Never work around a check.
+- **Zero invention.** A point rests on the qualification, the notes or the code; a deduction is a question.
+- **The phasing is shown to the client**: nothing internal on it (risks, salesperson, hours of a single point).
+- **Read-only on the Odoo repositories**, as in `/sko`. **Writes**: the client folder only. Client data stays local.
+- **Guardrails**: the same as `/sko`, already checked for this client.
+- **Language**: the client's (`.sko.json` → `language`); English by default.
+
+## Changelog
+
+- 2.0 — after the KO1: analysis of the notes (coverage per question, blocking and missing points, tricky set-ups,
+  documents) and the phasing slide (Gantt, project management first, hours vs pack, automatic PROVISIONAL banner,
+  edit mode and PDF); one renderer for the three documents, unit tests.
+- 1.0 — the kick-off question guide, after `/sko` run 2.

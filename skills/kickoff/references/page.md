@@ -1,6 +1,6 @@
 # The page: `.kickoff.json` and its rules
 
-`build_page.py` renders `<client folder>/.kickoff.json` into `KICKOFF_<slug>.html`: large section titles, each
+`render.py guide` renders `<client folder>/.kickoff.json` into `KICKOFF_<slug>.html`: large section titles, each
 question in bold with an empty `→` line below for the answer, a Planning block at the end, and a **Copy for the
 task** button that copies the whole guide (formatting kept) for the "Kick off 1" task. The page opens by itself.
 
