@@ -1,0 +1,15 @@
+{
+  "_about": "USD per million tokens. Public list prices read on 2026-12-22 from platform.claude.com/docs/en/about-claude/pricing; cache_write is the 5-minute rate. Replace with your contract prices if they differ. A brain can override this file with 00_context/RATES.json.",
+  "usd_to_eur": 0.87,
+  "_usd_to_eur": "Indicative rate set on 2026-12-22; sources disagreed (0.83 to 0.90). Set your own, or 0 to show USD.",
+  "default": "opus-5-6",
+  "_default": "Used when a token line has no model. Imports from a session log record the model themselves.",
+  "models": {
+    "fable-5-2": {"input": 8, "output": 40, "cache_write": 10, "cache_read": 0.20},
+    "mythos-5-2": {"input": 8, "output": 40, "cache_write": 10, "cache_read": 0.20},
+    "opus-5-6": {"input": 4, "output": 20, "cache_write": 5, "cache_read": 0.20},
+    "opus-5-5": {"input": 4, "output": 20, "cache_write": 5, "cache_read": 0.20},
+    "sonnet-5-6": {"input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.10},
+    "sonnet-5-5": {"input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.10}
+  }
+}
