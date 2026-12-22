@@ -1,4 +1,4 @@
 # Decisions
 
-| Date | Decision | Why | By |
+| Date and time | Decision | Why | By |
 | --- | --- | --- | --- |

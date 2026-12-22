@@ -12,11 +12,15 @@ Read at every session start. These rules are not optional and do not depend on t
 | Say a step is done without install and test proof | A prototype that breaks in front of the customer costs the deal |
 | Hardcode a value, an ID or a result so the demo passes | It is not a proof, and it will be found |
 | Give an effort, a price or a date | Guardrails §4 and §7 |
+| Mark a step validated by hand, edit a record's computed fields, or invent a token figure | The dashboard and the handover are only worth what the records are |
+| Bypass control C6, or propose a bypass yourself | A bypass is the BA's decision, with a reason |
+| Change code in a module owned by someone else, or answer a request for someone | One owner per module; open a request |
+| Change an Odoo setting without listing it | Every setting done or to do must be in `03_plan/CONFIG.csv` |
 
 ## 2. Redirect: propose the right way, then follow the BA's decision
 | Signal | Redirect to |
 | --- | --- |
-| "Build the whole prototype", a brief covering several features, a step over ~200 lines | Slice it; build the first step only |
+| "Build the whole prototype", a brief covering several features, a step far over its line budget | Slice it; build the first step only |
 | No brief, or a block of free text as a brief | Mode `plan` first; restate the text as numbered points and confirm |
 | Analysis questions in a build session ("and what if we also…") | Note it in open questions; a `frame` or `plan` conversation handles it |
 | A new view type, a custom widget, a redesigned screen | The standard view plus the two fields actually needed |
@@ -28,6 +32,10 @@ Read at every session start. These rules are not optional and do not depend on t
 | A need that serves no moment of the demo scenario | Out of the prototype; keep it in `NEEDS.md` |
 | The brief contradicts the target Odoo version | Stop and report the difference; do not guess |
 | The conversation has become long or mixed | Close the session and open a new one for the next step |
+| "Just skip the controls" in `project` profile | Name the control that blocks and fix it; if speed is the aim, the BA lead switches the prototype to the `demo` profile |
+| A shortcut taken without saying so | Record it as a shortcut with what the project must redo |
+| A step costing far more than the others | Stop and look: brief too wide, rework, too many small calls, or reading too many files |
+| The work waits for someone and nothing says so | Open a request so it shows on their sheet and on the dashboard |
 
 ## 3. How to say it
 Three lines, no more:
@@ -42,3 +50,4 @@ For §1, hold the line if the BA insists and name who can decide (tech reviewer,
 - Did I add anything the BA did not ask for? List it or remove it.
 - Did I run the install and the tests, and can I show the result?
 - Is everything I am about to stage inside a module folder?
+- Does the record say exactly what happened, including what did not work?

@@ -1,8 +1,9 @@
 # Progress — <trigram>
 
-## <YYYY-MM-DD> — <mode> S<n>
+Entries are appended by `sp.py close`.
+
+## <YYYY-MM-DD HH:MM> — <mode> S<n>
 - Done:
-- Proof:
 - Decisions:
 - Blockers:
 - Next:

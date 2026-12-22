@@ -1,5 +1,6 @@
 # <Client> — Strong promise · index
-updated: <YYYY-MM-DD> by <trigram>
+updated: <YYYY-MM-DD HH:MM> by <trigram>
+Profile: project
 
 ## Project
 Odoo: <version> <edition>, <hosting> · SH project: <name> · Repo: <org>/<repo> · Integration branch: <name>
@@ -24,6 +25,12 @@ Next milestone: <date — what>
 | 04_demo/SCENARIO.md | demo moments, reset commands | frame, build (demo data), rehearse |
 | 04_demo/DATASET.md | fictitious dataset | plan, build (demo data) |
 | 05_tests/TESTS.md | test cases | plan, build, rehearse |
+| 00_context/OWNERS.md | who owns each module and file | plan, build |
+| 06_log/records/ | one record per step (through sp.py) | build, ship, handover |
+| DASHBOARD.html | generated view of the prototype, for people | never (generated) |
+| 08_requests/<TRI>.md | what is waiting for each person (generated) | session start |
+| 03_plan/CONFIG.csv | Odoo settings needed, done or to do, per database | plan, build |
+| 00_context/project.json | machine-readable project facts (through sp.py setup) | never by hand |
 
 ## Open questions
 - [ ] <question> — for <who>
