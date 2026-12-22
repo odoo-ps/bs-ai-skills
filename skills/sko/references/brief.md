@@ -1,0 +1,65 @@
+# The brief: one page, read in one glance
+
+The consultant reads it in two minutes and knows where to dig. Everything else stays out.
+
+## Layout (fixed, rendered by `build_brief.py`)
+
+1. Title: `SKO` badge + client name; one grey line: activity · platform · version (assumed or not) · run.
+2. Pack line: `Pack 50 h · estimate ~75 h ± 25 → too short` + one sentence of advice (`estimate.md`).
+3. Run 1: **Ask the salesperson** — run 2: **Changed at handover**.
+4. **Points to check, by app**: red first, then orange, then one or two green lines.
+
+## Writing rules
+
+- **No technique.** No code path, model, field, method, module name or version comparison in the brief. The
+  checker rejects them. Proofs go in `.sko.json` → `proofs`.
+- **Short.** At most 6 salesperson questions, 8 app blocks, 3 points per block, one line per point.
+- **Each red or orange block has a `Check:` point**: what the consultant must dig, written as questions to bring to
+  the KO1 ("Check: kegs numbered? deposit amount? manual line OK for go-live?").
+- A point says the **risk**, not the feature: "Works only if every ingredient is tracked by lot", not "Lot tracking
+  exists".
+- Block title = apps + topic: `Inventory · POS — keg deposit`. Add `(P1)` when it is the client's first priority.
+- Salesperson questions are the ones only the salesperson can answer: what was shown or promised in the demo,
+  an app the described flows need but that was not sold, hours top-up, database URL / version, a deadline
+  without a date, who decides. Bold the topic. Never personal
+  judgements on people.
+- Zero invention: every point rests on the qualif, the notes or the code. A deduction is written as a question.
+- A date without a year is a question, never a red point on its own.
+- Language: English by default; French (`"language": "fr"`) only when the consultant asks.
+
+## `.sko.json`
+
+The working file of the client folder; the next run reads it instead of redoing the analysis.
+
+```json
+{
+  "client": "Brasserie des Trois Collines",
+  "activity": "Craft brewery",
+  "platform": "Online",
+  "version": "20.0",
+  "version_assumed": true,
+  "run": 1,
+  "language": "en",
+  "pack": {"hours": 50, "estimate": 75, "spread": 25,
+           "note": "Even at the low end nothing is left for surprises. Raise a top-up with the salesperson before the KO1."},
+  "salesperson": ["**Keg deposit** was shown in the demo but does not exist in Odoo. What exactly was promised?"],
+  "handover": [],
+  "apps": [
+    {"title": "Inventory · POS — keg deposit", "flag": "red",
+     "points": ["Not in Odoo → workaround to design, can tip into dev if they want it fully automatic",
+                "Check: kegs numbered? deposit amount? is a manual deposit line OK for go-live?"]}
+  ],
+  "facts": ["scope: Sales, POS, Inventory, Manufacturing, Purchase, eCommerce, Invoicing (qualif)"],
+  "proofs": [{"topic": "keg deposit", "branch": "20.0", "ref": "no 'deposit|returnable|consign' in stock, point_of_sale, sale, product"}]
+}
+```
+
+`facts`: the few facts the next run needs (scope, pack, deadline, contacts' roles, source in brackets). `proofs`:
+one entry per code check. Neither is printed.
+
+## Run 2
+
+Read `.sko.json` and the notes. Notes win over the qualification. Then:
+- `run` → 2; `salesperson` → emptied: each answer either closes a point or moves into its app block;
+- `handover`: what the notes changed or added (max 6, one line each: "Keg deposit: manual line accepted for go-live");
+- update flags, points and the estimate; check in the code only what is new.

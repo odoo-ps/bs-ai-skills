@@ -1,38 +1,36 @@
 # QuickStart AI skills
 
-Skills Claude Code de l'équipe QuickStart, au format de `odoo-ps/ps-ai-skills` : un dossier par skill dans
-`skills/`, un `SKILL.md` (en-tête `name` / `description`), le détail dans `references/`, les outils dans `scripts/`.
+Claude Code skills of the QuickStart team, in the `odoo-ps/ps-ai-skills` format: one folder per skill in
+`skills/`, a `SKILL.md` (`name` / `description` header), details in `references/` (loaded on demand), tools in
+`scripts/`.
 
-| Skill | Commande | Étape | Rôle |
+| Skill | Command | Step | Role |
 |---|---|---|---|
-| [`sko`](skills/sko/SKILL.md) | `/sko` | 1. Préparation du KO1 | Qualif + notes de passation → référentiel projet, faisabilité vérifiée dans le code, adéquation du pack, guide KO1, agenda et email client |
+| [`sko`](skills/sko/SKILL.md) | `/sko` | 1. KO1 preparation | Qualification (then handover notes) → one-page PDF brief: salesperson questions, points to check by app, estimate vs pack |
 
-Prochains skills prévus (feuille de route) : post-KO1, planning / phasing, paramétrage de la base. Ils relisent le
-référentiel créé par `/sko` (`clients/<client>/00_referentiel_projet.md`).
+## Install
 
-## Installation
-
-Claude Code charge les skills de `~/.claude/skills/` (tous les projets) ou de `<projet>/.claude/skills/`. Un lien
-suffit :
+Claude Code loads skills from `~/.claude/skills/` (all projects) or `<project>/.claude/skills/`. A link is enough:
 
 ```bash
 ln -s "$PWD/skills/sko" ~/.claude/skills/sko
 ```
 
-Prérequis : `odev` et les sources Odoo Community (+ Enterprise) qu'il gère (`~/odoo/repositories/odoo/`), Python 3.
+Requirements: `odev` and the Odoo Community (+ Enterprise) sources it manages (`~/odoo/repositories/odoo/`),
+Python 3, Chrome (odev provides one) for the PDF.
 
-## Utilisation de `/sko`
+## Using `/sko`
 
-| Moment | Commande | Résultat dans `clients/<client>/` |
+One command, `/sko`, or none: pasting a qualification or handover notes is enough, the skill picks the run.
+
+| When | You paste | Result in `clients/<client>/` |
 |---|---|---|
-| Avant la passation | `/sko <qualif.pdf>` | référentiel initial + fiche de passation à imprimer |
-| Après la passation | `/sko <notes>` (ou après avoir rempli la fiche) | dossier KO1 complet |
-| Pas de passation | `/sko direct <qualif.pdf>` | dossier KO1, tout « à valider » |
+| Before the handover | the qualification (text or PDF) | `SKO_<client>.pdf`: questions for the salesperson, points to check, estimate |
+| After the handover | your notes | the same PDF, updated with what the handover changed |
 
-## Règles du dépôt
+## Repository rules
 
-- **Aucune donnée client** : `clients/` et `tests/*/fixtures/` sont ignorés par git. Les qualifs de test, même
-  anonymisées, restent sur le poste du consultant.
-- Un skill reste générique : rien de propre à un client dans `skills/`.
-- Messages de commit au format Odoo (`[ADD] sko: …`, `[IMP]`, `[FIX]`), en anglais.
-- Tests : `tests/<skill>/README.md` (cas et critères d'acceptation) ; les jeux de données restent en local.
+- **No client data**: `clients/` and `tests/*/fixtures/` are ignored by git.
+- A skill stays generic: nothing client-specific in `skills/`.
+- Everything in English; Odoo commit format (`[ADD] sko: …`, `[IMP]`, `[FIX]`).
+- Tests: `tests/<skill>/README.md` (cases and acceptance criteria); datasets stay local.
