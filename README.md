@@ -11,10 +11,11 @@ Claude Code skills of the QuickStart team, in the `odoo-ps/ps-ai-skills` format:
 | [`demo`](skills/demo/SKILL.md) | `/demo` | 3. Configuration | One phase at a time → a local test database already configured and filled with fictitious data shaped on the client, and a PDF: scenarios to test, then how to redo the set-up in the client's database |
 | [`presales`](skills/presales/SKILL.md) | `/presales` | Presales (any time) | A salesperson's presales ticket (can Odoo do X, how long for a pack, can Odoo connect to Y) → missing questions first, then one page with a "Copy answer" button (text and annotated screenshots of a test database) to paste in the ticket, and the same as a PDF |
 | [`discovery`](skills/discovery/SKILL.md) | `/discovery` | Discovery Analysis  | The workshop notes (Gemini) → the client's Statement of Work in the `[QS] Discovery Analysis Template` (one line per need in the client's words, Odoo solution, type, priority, phase, group), checked for wording that could promise too much; days left to the consultant, AI suggestions in side columns that count for nothing; a client copy without them; re-run after each workshop with the list of changes |
+| [`import`](skills/import/SKILL.md) | `/import` | Data import (any time) | The client's data files → one Excel ready to import by hand: a README sheet with the steps, then one sheet per import in the order Odoo needs (companies before their contacts…), technical column names the import screen links by itself, values cleaned for the version; replayed on a blank local database of the version in seconds before it is handed over |
 
 ## Install
 
-Claude Code loads skills from `~/.claude/skills/` (all projects) or `<project>/.claude/skills/`. A link is enough (`presales` uses the scripts of `demo`: install both):
+Claude Code loads skills from `~/.claude/skills/` (all projects) or `<project>/.claude/skills/`. A link is enough (`presales` and `import` use the scripts of `demo`: install it too):
 
 ```bash
 ln -s "$PWD/skills/sko" ~/.claude/skills/sko
@@ -22,6 +23,7 @@ ln -s "$PWD/skills/kickoff" ~/.claude/skills/kickoff
 ln -s "$PWD/skills/demo" ~/.claude/skills/demo
 ln -s "$PWD/skills/presales" ~/.claude/skills/presales
 ln -s "$PWD/skills/discovery" ~/.claude/skills/discovery
+ln -s "$PWD/skills/import" ~/.claude/skills/import
 ```
 
 Requirements: `odev` and the Odoo Community (+ Enterprise) sources it manages (`~/odoo/repositories/odoo/`),
