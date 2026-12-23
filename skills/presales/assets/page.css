@@ -1,0 +1,26 @@
+@page { size: A4; margin: 14mm; }
+body { font: 13px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color: #222; max-width: 900px; margin: 24px auto; padding: 0 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 20px 0 8px; color: #714b67; break-after: avoid; }
+.meta { color: #666; margin-bottom: 14px; }
+.verdict { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 6px; border-left: 6px solid; }
+.verdict .badge { color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+.verdict.ok { background: #eaf6ee; border-color: #2a9d55; } .verdict.ok .badge { background: #2a9d55; }
+.verdict.info { background: #e9f3f7; border-color: #2a7f9d; } .verdict.info .badge { background: #2a7f9d; }
+.verdict.warn { background: #fdf3e4; border-color: #e8930c; } .verdict.warn .badge { background: #e8930c; }
+.verdict.no { background: #f9eaea; border-color: #b23b3b; } .verdict.no .badge { background: #b23b3b; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; break-inside: avoid; }
+td, th { border-bottom: 1px solid #e3e3e3; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #f6f3f5; }
+td.no { color: #b23b3b; font-weight: 600; } td.yes { color: #2a9d55; font-weight: 600; } td.warn { color: #c47a00; font-weight: 600; }
+ul { margin: 4px 0; padding-left: 20px; }
+p { margin: 6px 0; }
+.flow { width: auto; border-collapse: separate; border-spacing: 0; } .flow td { border: 0; vertical-align: middle; text-align: center; }
+.flow .box { border: 2px solid #714b67; border-radius: 8px; padding: 10px 14px; font-weight: 600; background: #f6f3f5; }
+.flow .arrow { color: #555; font-size: 12px; padding: 0 10px; min-width: 110px; line-height: 1.2; } 
+.note { color: #555; font-style: italic; }
+.answer { position: relative; border: 1px solid #ddd; border-radius: 6px; padding: 14px 16px; }
+.answer img { max-width: 100%; border: 1px solid #ddd; border-radius: 4px; break-inside: avoid; }
+.copy { position: absolute; top: 10px; right: 10px; background: #714b67; color: #fff; border: 0; border-radius: 5px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+@media print { body { margin: 0; max-width: none; } .copy { display: none; } .answer { border: 0; padding: 0; } }
+.flow .arr { font-size: 22px; color: #714b67; }
