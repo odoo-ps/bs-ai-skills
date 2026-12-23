@@ -64,10 +64,12 @@ def user(name, login, groups, lang='fr_BE', tz='Europe/Brussels'):
 
 def category(name, cost_method='average'):
     """Product category; stock valued periodically unless the accountant asked otherwise."""
-    selection = [v for v, _ in env['product.category']._fields['property_valuation'].selection]
-    periodic = next(v for v in selection if v != 'real_time')
-    return _get_or_create('product.category', [('name', '=', name)],
-                          {'name': name, 'property_cost_method': cost_method, 'property_valuation': periodic})
+    fields_ = env['product.category']._fields
+    vals = {'name': name}
+    if 'property_valuation' in fields_:  # only with Inventory valuation (stock_account)
+        periodic = next(v for v, _ in fields_['property_valuation'].selection if v != 'real_time')
+        vals.update(property_cost_method=cost_method, property_valuation=periodic)
+    return _get_or_create('product.category', [('name', '=', name)], vals)
 
 
 def partner(name, city='', country_code='BE', email='', company=True, **vals):
@@ -90,7 +92,9 @@ def product(name, categ, uom='uom.product_uom_unit', tracking='none', vendor=Non
         vals['uom_po_id'] = unit.id
     if expiry_days:
         vals.update(use_expiration_date=True, expiration_time=expiry_days)
-    p = env['product.product'].create(vals)
+    # Keep only the fields this database has (e.g. no tracking or is_storable without Inventory).
+    known = env['product.product']._fields
+    p = env['product.product'].create({k: v for k, v in vals.items() if k in known})
     if vendor:
         env['product.supplierinfo'].create({
             'partner_id': vendor.id, 'product_tmpl_id': p.product_tmpl_id.id, 'price': cost, 'delay': lead})
