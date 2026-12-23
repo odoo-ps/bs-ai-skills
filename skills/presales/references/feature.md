@@ -24,16 +24,16 @@
 Screenshots whenever one picture says it faster than text (almost always for a standard or Studio answer;
 never for a question of principle). Skip the database when the ticket is answered by "no" or by a question.
 
-1. Build: `python3 ../demo/scripts/run.py build qs_presales_<slug> <version> <modules>` — only the apps the screens
+1. Build: `python3 <skill>/../demo/scripts/run.py build qs_presales_<slug> <version> <modules>` — only the apps the screens
    need (about 50 s for Sales). The admin speaks English; for a French ticket add
    `env.ref('base.user_admin').lang = 'fr_BE'` to the data script.
 2. Data: a short script with the `seed.py` helpers (`partner`, `category`, `product`, `sale`, …) or plain ORM,
    shaped on the ticket's example with fictitious names, then
-   `python3 ../demo/scripts/run.py script qs_presales_<slug> <version> <data.py>`. Set the feature on (the option
+   `python3 <skill>/../demo/scripts/run.py script qs_presales_<slug> <version> <data.py>`. Set the feature on (the option
    ticked) so the screens show the result.
-3. Serve: `python3 ../demo/scripts/run.py serve qs_presales_<slug> --port <free port>`.
-4. Shots: write `shots.json` (format in `scripts/shoot.py`), output in `clients/presales-<slug>/img/`, then
-   `~/odev/virtualenvs/<version>/bin/python scripts/shoot.py shots.json`.
+3. Serve: `python3 <skill>/../demo/scripts/run.py serve qs_presales_<slug> --port <free port>`.
+4. Shots: write `shots.json` (format in `scripts/shoot.py`), output in `<workspace>/clients/presales-<slug>/img/`, then
+   `~/odev/virtualenvs/<version>/bin/python <skill>/scripts/shoot.py shots.json`.
    - One shot per step of the answer: where to click, what it changes, what the customer sees.
    - Boxes on what matters only (2 at most per shot), labels of a few words, numbered when they follow an order.
      Colours: `main` (the object), `warn` (what changes), `ok` (the result for the customer), `info` (where to click).

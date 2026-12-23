@@ -1,6 +1,6 @@
 # The page: answer.json
 
-One folder per ticket: `quickstart/clients/presales-<slug>/` with `answer.json`, `img/` (screenshots) and what
+One folder per ticket: `<workspace>/clients/presales-<slug>/` with `answer.json`, `img/` (screenshots) and what
 `render.py` writes (`PRESALES_<client>.html`, `.pdf`). The format is in the header of `scripts/render.py`.
 
 ```json

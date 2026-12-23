@@ -19,10 +19,12 @@ judge that again.
 
 ## Hard rules
 - **The ticket's Odoo version.** A customer with a database: its version, blocking if unknown (stop and ask).
-  No database given (prospect): the most recent version (20.0 today), written at the top of the answer.
+  No database given (prospect): the most recent released version (the highest `origin/<branch>` whose
+  `odoo/release.py` is final), written at the top of the answer.
 - **Every Odoo statement is checked in the code of that version**
   (`git -C ~/odoo/repositories/odoo/{odoo,enterprise} grep|show origin/<version>`, read only). Compare with the
   versions around it when it changes the answer (older: since when; newer: will an upgrade solve it).
+  A branch missing locally proves nothing: say it is not checked, never conclude "not available" from it.
 - **Order of solutions, always:** standard (and workarounds inside the standard) → Studio (fields, views,
   automations, no code) → light code (Studio computed field, automation with a short Python action) → development.
   Do not push development: when the standard covers the need, development is not mentioned.
@@ -44,8 +46,8 @@ judge that again.
    Questions are short, in the salesperson's words, ready to paste in the chatter.
 3. **Work the case** with its reference: `references/feature.md`, `references/estimate.md` or
    `references/integration.md`. A development spec for a developer: `references/dev-spec.md`.
-4. **Render** with `references/page.md`: write `answer.json` in `quickstart/clients/presales-<slug>/`, then
-   `python3 scripts/render.py <answer.json>` and open the HTML page (`xdg-open`). The page carries the
+4. **Render** with `references/page.md`: write `answer.json` in `<workspace>/clients/presales-<slug>/` (the working
+   folder, next to the client folders of the other skills), then `python3 <skill>/scripts/render.py <answer.json>` and open the HTML page (`xdg-open`). The page carries the
    "Copy answer" button (text and images, for the ticket's "3. Functional Specification"); the PDF is the same
    content, for when a file must be attached or sent to a developer.
 5. **Reply in chat in 3 lines:** the verdict, what to check, the page path. No recap of the ticket.
@@ -60,5 +62,5 @@ judge that again.
 | `answer.json` format and writing rules | `references/page.md` |
 
 Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py` (annotated screenshots, run with
-`~/odev/virtualenvs/<version>/bin/python`). Test databases are built with the `/demo` scripts
-(`skills/demo/scripts/run.py`, `seed.py`).
+`~/odev/virtualenvs/<version>/bin/python`). Test databases are built with the `/demo` skill's scripts
+(`<skill>/../demo/scripts/run.py`, `seed.py`): `/presales` needs `/demo` installed next to it.
