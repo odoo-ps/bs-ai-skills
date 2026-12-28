@@ -29,7 +29,7 @@ One folder per ticket: `<workspace>/clients/presales-<slug>/` with `answer.json`
 - Steps are `steps` blocks (numbered paragraphs): the Odoo editor drops list numbering on paste. Continue a
   numbering after an image with `"start": n`.
 - Images: JPEG from `shoot.py`, embedded in the page; 4 to 6 per answer at most.
-- Language of the ticket: English by default, French if the ticket is in French (`"lang": "fr"`).
+- Language: English by default, French if the ticket is in French or the consultant asks (`"lang": "fr"`).
 
 ## Checked (23/12/2026)
 Copy answer → paste in the ticket description → save → reload: text and images kept, on a saas-19.4 test

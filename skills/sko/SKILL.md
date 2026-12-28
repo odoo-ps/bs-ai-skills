@@ -100,7 +100,7 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 - **Writes**: the client folder only (`.sko.json`, `.sko.html`, `SKO_<slug>.pdf`). Never the skill, never Odoo.
 - **Client data stays local**: never committed, never sent anywhere.
 - **The brief is internal**: it is for the consultant, never sent to the client.
-- **Language**: English; French only if the consultant asks (`"language": "fr"`).
+- **Language**: English by default; French when what the consultant gives is in French (qualification, handover notes) or when they ask for it. (`"language": "fr"`).
 
 ## Changelog
 

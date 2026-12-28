@@ -71,7 +71,7 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 - **Fictitious data only**, shaped on the client: never their real records.
 - **Local databases `qs_` only**; nothing is ever written to a client database. The database lives in the
   session: the dump in the client folder is what keeps it.
-- **Language**: the client's for the database and the PDF; English by default.
+- **Language** of the database and the PDF: English by default; French when what the consultant gives is in French (`.sko.json` language, phasing, notes) or when they ask for it.
 
 ## Changelog
 

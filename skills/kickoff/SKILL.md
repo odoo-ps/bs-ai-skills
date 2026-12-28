@@ -3,7 +3,7 @@ name: kickoff
 description:
     "QuickStart kick-off, before and after the meeting. Before: right after a /sko run 2, writes the question guide of
     the 'Kick off 1' task (general questions, then one section per activity in the order the business works, in
-    everyday words and the client's language). After: from the KO1 notes (Gemini transcript, minutes, the filled
+    everyday words, English or French). After: from the KO1 notes (Gemini transcript, minutes, the filled
     task), writes the KO1 analysis (blocking and missing points, tricky set-ups, documents to prepare) and, once
     nothing blocks, the phasing slide shown to the client. Use for /kickoff, after /sko run 2, or whenever
     KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing. Also in
@@ -47,7 +47,7 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 
 1. **Read** `.sko.json` (facts, flagged points, language) and, after the KO1, `.kickoff.json`, `.ko1.json` if any,
    and the notes. Nothing else from the client is needed.
-2. **Write** the JSON of the stage, following its reference, in the client's language.
+2. **Write** the JSON of the stage, following its reference, in the language of the rules below.
 3. **Render**: `python3 <skill>/scripts/render.py <guide|analysis|phasing> <client folder>`. Fix every ERROR, read
    every WARNING, render again. Nothing opens while you fix: once the document is final, render it one last time
    with `--open`, so it opens once.
@@ -68,7 +68,7 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 - **The phasing is shown to the client**: nothing internal on it (risks, salesperson, hours of a single point).
 - **Read-only on the Odoo repositories**, as in `/sko`. **Writes**: the client folder only. Client data stays local.
 - **Guardrails**: the same as `/sko`, already checked for this client.
-- **Language**: the client's (`.sko.json` → `language`); English by default.
+- **Language**: English by default; French when what the consultant gives is in French (`.sko.json` language, KO1 notes) or when they ask for it.
 
 ## Changelog
 

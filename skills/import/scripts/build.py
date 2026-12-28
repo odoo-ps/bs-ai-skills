@@ -68,7 +68,7 @@ def check(data):
     sheets = data.get("sheets") or []
     if not sheets:
         errors.append("no sheets")
-    if data.get("language", "fr") not in LABELS:
+    if data.get("language", "en") not in LABELS:
         errors.append(f"language must be one of {sorted(LABELS)}")
     defined = {}                                   # external id -> (sheet number, model)
     for number, sheet in enumerate(sheets, 1):
@@ -130,7 +130,7 @@ def build(data, out):
     errors, warnings = check(data)
     if errors:
         raise SystemExit("ERROR: not written:\n  " + "\n  ".join(errors))
-    t = LABELS[data.get("language", "fr")]
+    t = LABELS[data.get("language", "en")]
     bold, head_fill = Font(bold=True), PatternFill("solid", fgColor="D9D2E9")
     wrap = Alignment(wrap_text=True, vertical="top")
     wb = Workbook()

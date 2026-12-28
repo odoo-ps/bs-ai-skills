@@ -26,7 +26,8 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
   judgements on people.
 - Zero invention: every point rests on the qualif, the notes or the code. A deduction is written as a question.
 - A date without a year is a question, never a red point on its own.
-- Language: English by default; French (`"language": "fr"`) only when the consultant asks.
+- Language: English by default; French (`"language": "fr"`) when the qualification or the notes are in French, or
+  when the consultant asks.
 
 ## `.sko.json`
 
