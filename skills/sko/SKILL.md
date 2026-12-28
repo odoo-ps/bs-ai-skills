@@ -3,12 +3,14 @@ name: sko
 description:
     "QuickStart KO1 preparation: reads the sales qualification (and later the handover notes), spots in the Odoo
     source of the client's version what is not standard or borderline, and renders a one-page PDF brief: questions
-    for the salesperson, points to check app by app, and a global hours estimate with its margin. Use for /sko, any
+    for the salesperson, points to check app by app, and a colour for how the scope fits the pack (green, orange,
+    red) with its reasons, never an hour estimate. Use for /sko, any
     KO1 / handover preparation, and whenever the user pastes or attaches a sales qualification (Success Pack,
     scope apps, 'what do they expect to solve with Odoo', sponsor / SPoC, priorities and deadlines) or handover
-    notes about a client already prepared with /sko, even without a command."
+    notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
+    'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.0"
+    version: "2.1"
 ---
 
 # /sko — one-page brief before the handover and the KO1
@@ -18,8 +20,8 @@ The consultant always meets the salesperson before the client. /sko runs twice a
 
 | Run | Input | The brief gives |
 |---|---|---|
-| 1 — before the handover | the qualification | questions for the salesperson · points to check by app · estimate vs pack |
-| 2 — after the handover | the handover notes (the folder already holds `.sko.json`) | what the handover changed · updated points · updated estimate |
+| 1 — before the handover | the qualification | questions for the salesperson · points to check by app · fit with the pack (colour) |
+| 2 — after the handover | the handover notes (the folder already holds `.sko.json`) | what the handover changed · updated points · updated colour |
 
 One command, `/sko`, or no command at all: pasting a qualification or notes is enough. Pick the run yourself,
 never ask the consultant which one:
@@ -40,7 +42,7 @@ not written.
 | `references/apps/general.md` | step 3, always | cross-app signals (deadline, sponsor, database) |
 | `references/apps/<app>.md` | step 3, **one per app of the scope**, never the others | signals that tip into dev, decisions to take early |
 | `references/legal.md` | step 3, only if the client's country is listed there or a need is legal (e-invoicing, certified POS, excise) | legal watch by country |
-| `references/estimate.md` | step 4 | grid with margins, verdict rule |
+| `references/estimate.md` | step 4 | the colour, its reasons, the weight grid (internal) |
 | `references/brief.md` | step 5 | brief layout, writing rules, `.sko.json` format, run 2 rules |
 | `scripts/odoo_source.py` | step 2 and 3 | target branch; module lookup on a branch (`resolve`, `where`, `find`, `setting`) |
 | `scripts/build_brief.py` | step 6 | checks `.sko.json`, renders the PDF |
@@ -76,13 +78,15 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 3. **Spot the points** (`flags.md`, app files). Read the qualification (PDF: Read tool or `pdftotext -layout`)
    once. List the candidates, check each one in the code with targeted searches, keep only what is 🔴 or 🟠.
    Run 2: read `.sko.json` and the notes; check only what is new.
-4. **Estimate** (`estimate.md`): one global `~X h ± Y` against the pack.
+4. **Fit with the pack** (`estimate.md`): a colour (green, orange, red) and 1 to 3 reasons. No hour estimate,
+   anywhere: not in the brief, not in the chat.
 5. **Write `.sko.json`** (`brief.md`): salesperson questions (run 1) or handover changes (run 2), app blocks,
    facts and proofs.
 6. **Render**: `python3 <skill>/scripts/build_brief.py <client folder>`. Fix every ERROR, read every WARNING,
-   render again. Aim for one page.
-7. **Report** in 3 lines: the PDF's `file://` link (the `open:` line the renderer prints; the PDF also opens by
-   itself), pack verdict, the top red point. Run 1: "after the handover, just paste your
+   render again. Aim for one page. When it is final, render once more with `--open`: the PDF opens once, never
+   after an intermediate render.
+7. **Report** in 3 lines: the PDF's `file://` link (the `open:` line the renderer prints), the colour and its
+   main reason, the top red point. Run 1: "after the handover, just paste your
    notes here". Run 2: then run the `kickoff` skill on the same folder, without asking.
 
 ## Rules
@@ -97,3 +101,8 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 - **Client data stays local**: never committed, never sent anywhere.
 - **The brief is internal**: it is for the consultant, never sent to the client.
 - **Language**: English; French only if the consultant asks (`"language": "fr"`).
+
+## Changelog
+
+- 2.1 — the pack line is a colour (green, orange, red) with its reasons, never an hour estimate; the PDF
+  opens once, at the end (`--open`); French trigger phrases.

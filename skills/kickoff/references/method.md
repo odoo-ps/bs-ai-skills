@@ -61,10 +61,11 @@ not the app name. Number the sections.
 - Short: it is read in one glance during the call.
 - Uses what is known: "Still the same four suppliers?" rather than "How many suppliers?".
 - **No repetition**: a topic is asked once on the whole page, in the section where it belongs; a fact in the
-  context block is not asked again.
+  "What we already know" block is not asked again.
 - Never explain Odoo, never propose a solution, never mention hours, risks or the salesperson.
 
-## 5. Context block
+## 5. What we already know (bottom of the page)
 
-Two to four lines from `.sko.json`, to confirm in two minutes at the start: what the client does, the priorities,
-what the handover settled. Nothing that is asked later.
+The page starts with the questions still to ask. What is already known goes in one block at the **bottom**, "What
+we already know (not asked again)": what the client does, the priorities, what the sales qualification and the
+handover settled, from `.sko.json`. Short lines, one fact each. Nothing in it is asked again above.

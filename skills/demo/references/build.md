@@ -19,7 +19,7 @@ python3 $R build   qs_brewery saas-19.4 contacts,purchase,stock,mrp,sale_managem
                    --folder <client folder>             # notes db, version and apps in .demo/project.json
 python3 $R script  qs_brewery saas-19.4 phase1.py       # seed.py helpers in scope; prints its duration
 python3 $R install qs_brewery website_sale              # an app nobody planned; the server is restarted
-python3 $R serve   qs_brewery                           # background server, waits, opens the browser
+python3 $R serve   qs_brewery                           # background server on the first free port, waits; --open for the browser
 python3 $R stop    qs_brewery
 python3 $R dump    qs_brewery <client folder>/qs_brewery_phase1.zip
 python3 $R restore <client folder>                       # next session: latest dump, else replay .demo/phase*.py

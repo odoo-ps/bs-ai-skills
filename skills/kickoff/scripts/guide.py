@@ -8,9 +8,9 @@ from common import LANGUAGES, copy_page, esc, norm
 FILE = ".kickoff.json"
 
 LABELS = {
-    "en": {"context": "Context (to confirm in 2 minutes)", "goal": "Goal", "planning": "Planning",
+    "en": {"context": "What we already know (not asked again)", "goal": "Goal", "planning": "Planning",
            "plan_rows": ["Phases", "Needs", "Hours", "Deadlines"]},
-    "fr": {"context": "Contexte (à confirmer en 2 minutes)", "goal": "Objectif", "planning": "Planning",
+    "fr": {"context": "Ce qu'on sait déjà (pas à redemander)", "goal": "Objectif", "planning": "Planning",
            "plan_rows": ["Phases", "Besoins", "Heures", "Délais"]},
 }
 
@@ -84,12 +84,13 @@ def render(data):
     out = [f"<h1>KICK OFF 1 — {esc(data['client'])}</h1>"]
     if data.get("header"):
         out.append(f"<p>{esc(data['header'])}</p>")
-    if data.get("context"):
-        out.append(f"<h2>{lab['context']}</h2><ul>" + "".join(f"<li>{esc(c)}</li>" for c in data["context"]) + "</ul>")
     for i, section in enumerate(data["sections"], 1):
         goal = f"{lab['goal']}{sep}{esc(section['goal'])}"
         out.append(f"<h2>{i}. {esc(section['title'])}</h2><p class=\"goal\">{goal}</p>")
         out += [f"<h4>{esc(q)}</h4><p class=\"ans\">→</p>" for q in section["questions"]]
     rows = "".join(f"<h4>{row}</h4><p class=\"ans\">→</p>" for row in lab["plan_rows"])
     out.append(f"<h2>{lab['planning']}</h2>{rows}")
+    # what is known goes last: the top of the page is only what is still to ask
+    if data.get("context"):
+        out.append(f"<h2>{lab['context']}</h2><ul>" + "".join(f"<li>{esc(c)}</li>" for c in data["context"]) + "</ul>")
     return copy_page(data["language"], f"KICKOFF — {data['client']}", "".join(out), CSS)

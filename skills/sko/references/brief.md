@@ -5,7 +5,8 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
 ## Layout (fixed, rendered by `build_brief.py`)
 
 1. Title: `SKO` badge + client name; one grey line: activity · platform · version (assumed or not) · run.
-2. Pack line: `Pack 50 h · estimate ~75 h ± 25 → too short` + one sentence of advice (`estimate.md`).
+2. Pack line: a colour light, `Pack 50 h sold → does not fit`, its 1 to 3 reasons and one sentence of advice
+   (`estimate.md`). Never an hour estimate.
 3. Run 1: **Ask the salesperson** — run 2: **Changed at handover**.
 4. **Points to check, by app**: red first, then orange, then one or two green lines.
 
@@ -40,8 +41,9 @@ The working file of the client folder; the next run reads it instead of redoing 
   "version_assumed": true,
   "run": 1,
   "language": "en",
-  "pack": {"hours": 50, "estimate": 75, "spread": 25,
-           "note": "Even at the low end nothing is left for surprises. Raise a top-up with the salesperson before the KO1."},
+  "pack": {"hours": 50, "fit": "red",
+           "why": ["Seven apps, website included, for a 50 h pack", "Keg deposit does not exist in Odoo"],
+           "note": "Raise a top-up with the salesperson before the KO1."},
   "salesperson": ["**Keg deposit** was shown in the demo but does not exist in Odoo. What exactly was promised?"],
   "handover": [],
   "apps": [
@@ -62,4 +64,5 @@ one entry per code check. Neither is printed.
 Read `.sko.json` and the notes. Notes win over the qualification. Then:
 - `run` → 2; `salesperson` → emptied: each answer either closes a point or moves into its app block;
 - `handover`: what the notes changed or added (max 6, one line each: "Keg deposit: manual line accepted for go-live");
-- update flags, points and the estimate; check in the code only what is new.
+- update flags, points and the colour with its reasons; check in the code only what is new. A `.sko.json`
+  from before the colours still has `estimate` / `spread`: replace them with `fit` and `why`.

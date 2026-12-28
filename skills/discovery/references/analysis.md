@@ -57,11 +57,24 @@ A DEV line always has a Technical Comment: what is built, "environ N lignes de c
 
 ## 5. A new run on the same client
 
-- Start from the previous `discovery.json`: keep the `id`, the order and the wording the consultant may have
-  corrected. Never rewrite a line the new notes do not touch.
-- A workshop can reverse a decision (e.g. a process first kept on Excel, then brought into Odoo): change the line
-  (priority, solution), and the diff will show it. Never keep two contradicting lines.
-- Run `fill.py diff` and give its result in the chat reply.
+Between two workshops the consultant works in the Excel: they enter Days BA / Days DEV, rewrite lines, add,
+move or delete some. **Their workbook is the reference; nothing they did may be lost.**
+
+1. `fill.py pull Discovery_<Client>.xlsx discovery.json` first. It copies both files into
+   `versions/<date-time>/` (the history: any earlier version can be reopened), then takes their work back into
+   `discovery.json`: their days (`days_ba` / `days_dev`), their wording (fields listed in `consultant`), the order,
+   their added lines, their deletions, groups and assumptions. Its report goes in the chat reply.
+2. Add the new notes on top: keep every `id`. A line in `consultant` keeps their wording; if the new notes change
+   that point, rewrite it and say so in the chat ("I.06 rewritten: the client now wants…"). Never touch
+   `days_ba` / `days_dev`; if a line changes a lot, say in the chat that their days may need a look.
+3. A workshop can reverse a decision (e.g. a process first kept on Excel, then brought into Odoo): change the line
+   (priority, solution). Never keep two contradicting lines. A line they deleted stays deleted unless new notes
+   bring the need back (then say so).
+4. `fill.py diff versions/<date-time>/discovery.json discovery.json`, then `fill` and `clean` again on the same
+   file names: `Discovery_<Client>.xlsx` is always the up-to-date version, older ones are in `versions/`.
+
+A workbook from before the hidden id column (`pull` refuses it): copy their days and wording into
+`discovery.json` by hand once, give each line an `id`, then fill again.
 
 ## 6. The chat reply (no other file than the Excel)
 

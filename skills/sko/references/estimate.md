@@ -1,24 +1,29 @@
-# Estimate: one global figure with its margin
+# Fit with the pack: a colour and its reasons
 
-> **Provisional grid, not validated by the team.** Replace it with figures from past timesheets.
+The brief gives **no hour estimate**: nobody can give the exact hours, a figure is never the same twice, and it is
+read as a quote. It gives a **colour** for how the scope fits the pack sold, and **why**, so the consultant sees
+at a glance whether to act before the KO1.
 
-Nobody can give the exact hours. The brief gives **one** line: `~estimate h ± spread` against the pack, so the
-consultant sees at a glance whether it is largely OK or not. No hours per app in the brief.
+| `fit` | Meaning | Typical case |
+|---|---|---|
+| `green` | Fits comfortably | Standard flows, few apps for the pack, no 🔴 point |
+| `orange` | Tight | Fits only if nothing goes wrong: many apps for the pack, a heavy 🟠 unknown, imports with cleaning |
+| `red` | Does not fit | A 🔴 point that can tip into development, an app needed but not sold, a scope far larger than the pack |
 
-## Method
+- `why`: 1 to 3 short reasons, the ones that weigh most ("Website + POS + Manufacturing for a 50 h pack",
+  "Keg deposit does not exist in Odoo"). No hour figure, no estimate, not even rounded.
+- `note`: one sentence on what to do ("raise a top-up with the salesperson before the KO1"). Never shown to the
+  client.
+- Pack hours unknown → `hours: 0`, colour `orange`, and the note says to ask the salesperson.
 
-1. Add one line per app of the sold scope ("second step" apps included: they are in the pack), plus the add-ons
-   the qualif triggers, plus imports (closed list below, each object once).
-2. Add each 🔴 point once (`Dev-risk point` line) and each heavy 🟠 unknown (`Borderline point`).
-3. Project management: + 15 % of the subtotal.
-4. `estimate` = sum of the centres, `spread` = sum of the margins. Round both to the nearest 5.
-5. Verdict (computed by `build_brief.py`): **largely OK** if estimate + spread ≤ pack, **tight** if estimate ≤ pack,
-   **too short** otherwise. The `note` says in one sentence what to do (e.g. "raise a top-up with the
-   salesperson before the KO1") — never shown to the client.
+## How to choose the colour
 
-No hours known → ask the salesperson; write `hours: 0` and say so in the note.
+Use the grid below **in your head only**, as a sense of weight: add the lines of the sold scope, the add-ons the
+qualification triggers, the imports (closed list below), each 🔴 and heavy 🟠 point, plus project management
+(~15 %). Compare the sum with the pack: comfortably under → green; around it → orange; over, or a 🔴 point that
+decides the budget → red. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
 
-## Grid (small company, standard flows, setup + SPoC training)
+## Weight grid (internal aid, never written; small company, standard flows, setup + SPoC training)
 
 | Line | Hours |
 |---|---|

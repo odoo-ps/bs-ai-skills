@@ -6,9 +6,10 @@ description:
     ticket's Odoo version, and returns one page with a one-click 'Copy answer' (text and annotated screenshots taken
     on a test database), printable as one PDF. Standard first, then Studio, then light code; a real development only
     gets a short impact note, or a full spec for the developer once sales asks for an estimate. Use for /presales,
-    a pasted presales ticket, or any salesperson's 'is it possible in Odoo' question."
+    a pasted presales ticket, or any salesperson's 'is it possible in Odoo' question. Also in French: 'ticket presales',
+    'réponds au commercial', 'est-ce possible dans Odoo', 'combien de temps pour ce pack'."
 metadata:
-    version: "1.0"
+    version: "1.1"
 ---
 
 # /presales — answer a presales ticket
@@ -47,7 +48,7 @@ judge that again.
 3. **Work the case** with its reference: `references/feature.md`, `references/estimate.md` or
    `references/integration.md`. A development spec for a developer: `references/dev-spec.md`.
 4. **Render** with `references/page.md`: write `answer.json` in `<workspace>/clients/presales-<slug>/` (the working
-   folder, next to the client folders of the other skills), then `python3 <skill>/scripts/render.py <answer.json>` and open the HTML page (`xdg-open`). The page carries the
+   folder, next to the client folders of the other skills), then `python3 <skill>/scripts/render.py <answer.json>` and, once it is final, open the HTML page once (`xdg-open`), never after an intermediate render. The page carries the
    "Copy answer" button (text and images, for the ticket's "3. Functional Specification"); the PDF is the same
    content, for when a file must be attached or sent to a developer.
 5. **Reply in chat in 3 lines:** the verdict, what to check, the page path. No recap of the ticket.
@@ -64,3 +65,7 @@ judge that again.
 Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py` (annotated screenshots, run with
 `~/odev/virtualenvs/<version>/bin/python`). Test databases are built with the `/demo` skill's scripts
 (`<skill>/../demo/scripts/run.py`, `seed.py`): `/presales` needs `/demo` installed next to it.
+
+## Changelog
+
+- 1.1 — the page opens once, when final; French trigger phrases.

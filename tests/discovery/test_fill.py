@@ -19,8 +19,11 @@ import fill  # noqa: E402
 TEMPLATE = os.environ.get("QS_DISCOVERY_TEMPLATE")
 
 
+_ids = iter(range(1, 10**6))
+
+
 def item(**over):
-    it = {"id": "x", "phase": "Phase 1", "group": "Centre de tri", "need": "Être prévenu quand un produit passe sous un seuil.",
+    it = {"id": f"x{next(_ids)}", "phase": "Phase 1", "group": "Centre de tri", "need": "Être prévenu quand un produit passe sous un seuil.",
           "type": "STD", "priority": "Must", "solution": "Règle de stock minimum et maximum par produit.",
           "suggest_ba": 0.25, "basis": "Règle standard."}
     it.update(over)
@@ -135,9 +138,90 @@ class TestFill(unittest.TestCase):
             self.assertIn("CENTRE DE TRI", sow)
             self.assertIn("NOT COUNTED", sow)
             self.assertNotRegex(sow, r'<c r="[JK][2-4]"[^>]*><v>')      # Days BA / DEV left empty
+            self.assertIn(fill.ID_HEADER, sow)
             self.assertIn('fullCalcOnLoad="1"', zipfile.ZipFile(out).read(fill.WORKBOOK).decode())
             with zipfile.ZipFile(client) as c:
-                self.assertNotRegex(c.read(fill.SOW).decode(), r'<c r="[QRS]\d+"')
+                self.assertNotRegex(c.read(fill.SOW).decode(), r'<c r="[QRST]\d+"')
+
+
+def workbook(path, sow_rows, groups=("Centre de tri",), assumptions=("Odoo 20.0.",)):
+    """A minimal workbook shaped like fill.py's output, as an app saves it (shared strings, numbers)."""
+    strings = []
+
+    def cell(ref, value):
+        if isinstance(value, (int, float)):
+            return f'<c r="{ref}"><v>{value}</v></c>'
+        strings.append(value)
+        return f'<c r="{ref}" t="s"><v>{len(strings) - 1}</v></c>'
+
+    def sheet(rows):
+        body = "".join(f'<row r="{r}">' + "".join(cell(f"{c}{r}", v) for c, v in cells.items()) + "</row>"
+                       for r, cells in rows.items())
+        return f'<worksheet><sheetData>{body}</sheetData></worksheet>'
+
+    data_rows = {4 + i: {"A": g, "B": chr(65 + i)} for i, g in enumerate(groups)}
+    time_rows = {68 + i: {"A": a} for i, a in enumerate(assumptions)}
+    sheets = {"xl/worksheets/sheet5.xml": sheet(sow_rows), "xl/worksheets/sheet6.xml": sheet(time_rows),
+              "xl/worksheets/sheet7.xml": sheet(data_rows)}
+    shared = "<sst>" + "".join(f"<si><t>{fill.escape(x, quote=False)}</t></si>" for x in strings) + "</sst>"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(fill.WORKBOOK, '<workbook><sheets><sheet name="Statement of Work" sheetId="1" r:id="rId1"/>'
+                   '<sheet name="Timeline" sheetId="2" r:id="rId2"/><sheet name="Data" sheetId="3" r:id="rId3"/>'
+                   '</sheets></workbook>')
+        z.writestr("xl/_rels/workbook.xml.rels", "<Relationships>" + "".join(
+            f'<Relationship Id="rId{i}" Type="x" Target="worksheets/sheet{4 + i}.xml"/>' for i in (1, 2, 3))
+            + "</Relationships>")
+        for name, body in sheets.items():
+            z.writestr(name, body)
+        z.writestr("xl/sharedStrings.xml", shared)
+
+
+class TestPull(unittest.TestCase):
+    HEAD = {"A": "Ref", "E": "Need", "J": "Days BA", "K": "Days DEV", "T": fill.ID_HEADER}
+
+    def test_takes_back_days_texts_added_and_deleted_lines(self):
+        a, b, c = item(id="a"), item(id="b", need="Voir le stock."), item(id="c", need="Facturer.")
+        before = data({"section": "CENTRE DE TRI"}, a, b, c)
+        row = lambda it, **o: {**{"B": it["phase"], "C": it["group"], "E": it["need"], "F": it["type"],
+                                  "G": it["priority"], "H": it["solution"], "T": it["id"]}, **o}
+        rows = {1: self.HEAD, 2: {"A": "CENTRE DE TRI"},
+                3: row(b, J=0.75),                                     # moved up, days entered
+                4: row(a, E="Être alerté sous le seuil.", K=1),        # need rewritten
+                5: {"B": "Phase 2", "C": "Centre de tri", "E": "Imprimer les étiquettes.", "F": "STD",
+                    "G": "Nice", "H": "Rapport standard.", "J": 0.25}}  # added by the consultant; c deleted
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "w.xlsx")
+            workbook(path, rows, groups=("Centre de tri", "Ventes"))
+            after, report = fill.pull(path, before)
+        lines = [it for it in after["items"] if "section" not in it]
+        self.assertEqual(after["items"][0], {"section": "CENTRE DE TRI"})
+        self.assertEqual([it["id"] for it in lines][:2], ["b", "a"])
+        self.assertEqual(lines[0]["days_ba"], 0.75)
+        self.assertEqual(lines[1]["need"], "Être alerté sous le seuil.")
+        self.assertEqual(lines[1]["consultant"], ["need"])
+        self.assertEqual(lines[1]["days_dev"], 1)
+        self.assertEqual(lines[1]["suggest_ba"], 0.25)                 # the AI's side columns are kept
+        self.assertEqual(lines[2]["need"], "Imprimer les étiquettes.")
+        self.assertEqual(after["groups"], ["Centre de tri", "Ventes"])
+        text = "\n".join(report)
+        self.assertIn("deleted by the consultant: Facturer.", text)
+        self.assertIn("added by the consultant", text)
+        self.assertFalse(fill.check(after)[0])
+
+    def test_refuses_a_workbook_without_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "w.xlsx")
+            workbook(path, {1: {"A": "Ref"}})
+            with self.assertRaisesRegex(fill.FillError, "hidden id column"):
+                fill.pull(path, data())
+
+    def test_archive_keeps_the_previous_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            j = Path(tmp, "discovery.json")
+            j.write_text("{}")
+            folder = fill.archive(j, Path(tmp, "missing.xlsx"))
+            self.assertEqual([p.name for p in folder.iterdir()], ["discovery.json"])
+            self.assertEqual(folder.parent.name, "versions")
 
 
 if __name__ == "__main__":

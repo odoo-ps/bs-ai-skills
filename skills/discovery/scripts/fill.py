@@ -5,13 +5,20 @@
     fill.py clean <in.xlsx> <out.xlsx>                          copy without the AI suggestion columns (for the client)
     fill.py check <discovery.json>                              only run the checks
     fill.py diff  <before.json> <after.json>                    what a new workshop changed, item by item (by id)
+    fill.py pull  <Discovery.xlsx> <discovery.json>             before a new run: archive both in versions/, then
+                                                                take back the consultant's work from the workbook
+
+The consultant's workbook is the reference: `pull` reads it back (Days BA / Days DEV, texts they rewrote, lines
+they added, moved or deleted, groups, assumptions) into discovery.json, so the next `fill` keeps all of it. Each line
+carries its id in the hidden column T for that.
 
 The workbook is edited at the XML level, cell by cell: charts, pivot tables, notes, formulas and the other tabs
 of the template stay byte for byte as they are (a spreadsheet library would rewrite or drop them).
 
 Written: Statement of Work rows (one per item or section), the groups in Data (A4:B39), the assumptions in
-Timeline (A68:A73). Days BA / Days DEV stay empty: the consultant fills them. The AI suggestions go to separate
-columns Q:S, after a blank column, titled as not counted: no formula of the workbook reads them.
+Timeline (A68:A73). Days BA / Days DEV hold only the consultant's figures (empty on a first run, back from `pull`
+after). The AI suggestions go to separate columns Q:S, after a blank column, titled as not counted: no formula of
+the workbook reads them.
 
 discovery.json:
 {
@@ -20,18 +27,25 @@ discovery.json:
   "items": [
     {"section": "PRIVÉ"},                                          # a separator row
     {"id": "pesee", "phase": "Phase 1", "group": "CRM & ventes", "need": "...", "type": "STD", "priority": "Must",
-     "solution": "...", "technical": "", "ri": "", "suggest_ba": 0.5, "suggest_dev": 0, "basis": "..."}
+     "solution": "...", "technical": "", "ri": "", "suggest_ba": 0.5, "suggest_dev": 0, "basis": "...",
+     "days_ba": 0.75, "days_dev": 0, "consultant": ["need"]}      # only written by `pull`, from the workbook
   ],
   "assumptions": ["...", "..."]                                     # at most 6
 }
-"id" is stable from one workshop to the next (never in the workbook): `diff` uses it to list what changed.
+"id" is stable from one workshop to the next (hidden column T of the consultant's workbook, not in the client's
+copy): `diff` and `pull` use it. `days_ba` / `days_dev` are the consultant's figures, never the AI's: they only
+come from `pull` and go back to columns J / K. `consultant` lists the fields they rewrote in the workbook: keep
+their wording unless a new workshop changes the point, and say so in the chat.
 Standard library only.
 """
+import datetime
 import json
 import re
+import shutil
 import sys
 import zipfile
-from html import escape
+from pathlib import Path
+from html import escape, unescape
 
 SOW, TIMELINE, DATA = "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/worksheets/sheet3.xml"
 STYLES, WORKBOOK = "xl/styles.xml", "xl/workbook.xml"
@@ -52,6 +66,7 @@ COLOURS = {
     "G": {"Must": ("D9EAD3", "274E13"), "Nice": ("FFF2CC", "7F6000"), "Drop": ("EFEFEF", "7F7F7F"),
           "To be clarified": ("F4CCCC", "990000")},
 }
+ID_HEADER = "id (do not edit)"
 SUGGEST_HEADERS = ("Suggested BA (AI) - NOT COUNTED", "Suggested DEV (AI) - NOT COUNTED",
                    "Why this suggestion (AI) - copy your own figures into Days BA / Days DEV")
 
@@ -123,6 +138,13 @@ def check(data):
                       "(Data!A4:A12); merge scopes or extend Pricing first")
     if len(groups) > 36:
         errors.append("more than 36 groups (Data!A4:A39)")
+    lines = [it for it in data.get("items", []) if "section" not in it]
+    if any(not it.get("id") for it in lines):
+        errors.append(f"{sum(not it.get('id') for it in lines)} line(s) without id: give each line a short stable id "
+                      "(it lets the next run find the consultant's days and wording)")
+    ids = [it["id"] for it in lines if it.get("id")]
+    if len(set(ids)) != len(ids):
+        errors.append("an id is used twice: each line keeps its own id")
     if len(set(groups)) != len(groups):
         errors.append("a group is listed twice")
     if len(data.get("assumptions", [])) > MAX_ASSUMPTIONS:
@@ -146,6 +168,9 @@ def check(data):
         for key in ("suggest_ba", "suggest_dev"):
             if not quarter(it.get(key)):
                 errors.append(f"{where}: {key} must be a multiple of 0.25")
+        for key in ("days_ba", "days_dev"):
+            if it.get(key) not in (None, "") and not isinstance(it.get(key), (int, float)):
+                errors.append(f"{where}: {key} must be a number (the consultant's figure, from `pull`)")
         if it.get("type") == "DEV" and not it.get("technical"):
             warnings.append(f"{where}: DEV without technical comment")
         if it.get("type") in ("STD", "DATA") and float(it.get("suggest_dev") or 0):
@@ -266,7 +291,8 @@ def sow_rows(items, st):
             text_cell(f"G{r}", s["G"], it["priority"]),
             text_cell(f"H{r}", s["H"], it["solution"]),
             text_cell(f"I{r}", s["I"], it.get("technical", "")),
-            f'<c r="J{r}" s="{s["J"]}"/>', f'<c r="K{r}" s="{s["K"]}"/>',   # the consultant's figures
+            num_cell(f"J{r}", s["J"], it.get("days_ba")),     # the consultant's figures, back from `pull`
+            num_cell(f"K{r}", s["K"], it.get("days_dev")),
             text_cell(f"L{r}", s["L"], it.get("risk", "")),
             text_cell(f"M{r}", s["M"], it.get("asis_tobe", "")),
             formula_cell(f"N{r}", s["N"], cost, string=True),
@@ -274,6 +300,7 @@ def sow_rows(items, st):
             num_cell(f"Q{r}", st["suggest"], it.get("suggest_ba")),
             num_cell(f"R{r}", st["suggest"], it.get("suggest_dev")),
             text_cell(f"S{r}", st["suggest"], it.get("basis", "")),
+            text_cell(f"T{r}", st["suggest"], it.get("id", "")),   # hidden: lets `pull` find the line again
         ]
         rows.append(f'<row r="{r}">{"".join(cells)}</row>')
     return rows
@@ -282,16 +309,23 @@ def sow_rows(items, st):
 def write_sow(xml, items, st):
     header = re.search(r'<row r="1"[^>]*>.*?</row>', xml, re.S).group(0)
     header = header.replace("</row>", "".join(
-        text_cell(f"{c}1", st["suggest_head"], h) for c, h in zip("QRS", SUGGEST_HEADERS)) + "</row>")
+        text_cell(f"{c}1", st["suggest_head"], h) for c, h in zip("QRST", SUGGEST_HEADERS + (ID_HEADER,))) + "</row>")
     rows = sow_rows(items, st)
     last = len(items) + 1
     xml = re.sub(r"<sheetData>.*</sheetData>", lambda m: "<sheetData>" + header + "".join(rows) + "</sheetData>",
                  xml, count=1, flags=re.S)
     xml = xml.replace("</cols>", '<col customWidth="1" min="16" max="16" width="3.0"/>'
                       '<col customWidth="1" min="17" max="18" width="14.0"/>'
-                      '<col customWidth="1" min="19" max="19" width="40.0"/></cols>', 1)
+                      '<col customWidth="1" min="19" max="19" width="40.0"/>'
+                      '<col customWidth="1" hidden="1" min="20" max="20" width="12.0"/></cols>', 1)
     xml = re.sub(r'<autoFilter ref="[^"]*"/>', f'<autoFilter ref="$A$1:$O${last}"/>', xml, count=1)
     # A section title spans the row (merged A:O), so a short column A does not cut it.
+    # Section merges of an earlier fill (rows A:O) would swallow the cells of the new rows: drop them first.
+    xml = re.sub(r'<mergeCell ref="A(\d+):O\1"/>', "", xml)
+    if "<mergeCells" in xml:
+        kept = len(re.findall(r"<mergeCell ", xml))
+        xml = (re.sub(r'<mergeCells count="\d+">', f'<mergeCells count="{kept}">', xml) if kept
+               else re.sub(r'<mergeCells count="\d+">\s*</mergeCells>|<mergeCells count="\d+"/>', "", xml))
     merges = [f"A{i + 2}:O{i + 2}" for i, it in enumerate(items) if "section" in it]
     if merges:
         cells = "".join(f'<mergeCell ref="{m}"/>' for m in merges)
@@ -309,7 +343,7 @@ def write_sow(xml, items, st):
         prio += 1
     xml = xml.replace("<dataValidations", "".join(rules) + "<dataValidations", 1)
     xml = re.sub(r'sqref="([A-O])2:\1\d+"', lambda m: f'sqref="{m.group(1)}2:{m.group(1)}{max(last, 146)}"', xml)
-    xml = re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="A1:S{last}"/>', xml)
+    xml = re.sub(r'<dimension ref="[^"]*"/>', f'<dimension ref="A1:T{last}"/>', xml)
     return xml, last
 
 
@@ -404,14 +438,14 @@ def fill(data, template, out):
 
 
 def clean(src, out):
-    """The client's copy: the same workbook without the suggestion columns Q:S."""
+    """The client's copy: the same workbook without the suggestion columns Q:S and the hidden ids (T)."""
     with zipfile.ZipFile(src) as z:
         infos = z.infolist()
         parts = {i.filename: z.read(i.filename) for i in infos}
     sow = parts[SOW].decode()
-    sow = re.sub(r'<c r="[QRS]\d+"(?: [^>]*)?(?:/>|>.*?</c>)', "", sow, flags=re.S)
-    sow = re.sub(r'<col customWidth="1" min="1[6-9]"[^>]*/>', "", sow)
-    sow = re.sub(r'<dimension ref="A1:S(\d+)"/>', r'<dimension ref="A1:O\1"/>', sow)
+    sow = re.sub(r'<c r="[QRST]\d+"(?: [^>]*)?(?:/>|>.*?</c>)', "", sow, flags=re.S)
+    sow = re.sub(r'<col [^>]*min="(1[6-9]|20)"[^>]*/>', "", sow)
+    sow = re.sub(r'<dimension ref="A1:[ST](\d+)"/>', r'<dimension ref="A1:O\1"/>', sow)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for info in infos:
             z.writestr(info, sow.encode() if info.filename == SOW else parts[info.filename])
@@ -439,6 +473,151 @@ def diff(before, after):
     return out
 
 
+# ---------------------------------------------------------------- reading the consultant's workbook back
+
+def _sheet_parts(z):
+    """{tab name: part path}, through the workbook relations (an app that re-saves may renumber the parts)."""
+    wb = z.read(WORKBOOK).decode()
+    rels = z.read("xl/_rels/workbook.xml.rels").decode()
+    target = {m.group(1): m.group(2) for m in re.finditer(r'<Relationship [^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"', rels)}
+    target.update({m.group(2): m.group(1) for m in re.finditer(r'<Relationship [^>]*?Target="([^"]+)"[^>]*?Id="([^"]+)"', rels)})
+    out = {}
+    for m in re.finditer(r'<sheet [^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"', wb):
+        path = target.get(m.group(2), "").lstrip("/")
+        out[m.group(1)] = path if path.startswith("xl/") else f"xl/{path}"
+    return out
+
+
+def _unescape(text):
+    return unescape(text)
+
+
+def read_cells(z, part, strings):
+    """{row: {column: value}}: text as str, numbers as float, formulas as their saved result."""
+    rows = {}
+    for m in re.finditer(r'<c r="([A-Z]+)(\d+)"([^>]*?)(?:/>|>(.*?)</c>)', z.read(part).decode(), re.S):
+        col, row, attrs, body = m.group(1), int(m.group(2)), m.group(3), m.group(4) or ""
+        kind = re.search(r'\bt="([^"]+)"', attrs)
+        kind = kind.group(1) if kind else "n"
+        if kind == "inlineStr":
+            value = _unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", body)))
+        else:
+            v = re.search(r"<v>([^<]*)</v>", body)
+            if not v:
+                continue
+            raw = _unescape(v.group(1))
+            if kind == "s":
+                value = strings[int(raw)]
+            elif kind in ("str", "e", "b"):
+                value = raw
+            else:
+                try:
+                    value = float(raw)
+                except ValueError:
+                    value = raw
+        if value != "":
+            rows.setdefault(row, {})[col] = value
+    return rows
+
+
+def read_workbook(path):
+    """The Statement of Work, groups and assumptions as the consultant left them."""
+    with zipfile.ZipFile(path) as z:
+        strings = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            for si in re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S):
+                strings.append(_unescape("".join(re.findall(r"<t[^>]*>([^<]*)</t>", si))))
+        parts = _sheet_parts(z)
+        for tab in ("Statement of Work", "Timeline", "Data"):
+            if tab not in parts:
+                raise FillError(f"tab {tab!r} missing: is this a workbook written by fill.py?")
+        return (read_cells(z, parts["Statement of Work"], strings), read_cells(z, parts["Timeline"], strings),
+                read_cells(z, parts["Data"], strings))
+
+
+SOW_FIELDS = {"B": "phase", "C": "group", "D": "ri", "E": "need", "F": "type", "G": "priority", "H": "solution",
+              "I": "technical", "L": "risk", "M": "asis_tobe"}
+
+
+def _number(value):
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else value
+    try:
+        return _number(float(str(value).replace(",", ".")))
+    except ValueError:
+        return None
+
+
+def pull(xlsx, data):
+    """Take the consultant's work back from their workbook into the analysis. Returns (new data, report lines)."""
+    sow, timeline, dat = read_workbook(xlsx)
+    if (sow.get(1, {}).get("T") or "") != ID_HEADER:
+        raise FillError("no hidden id column (T): this workbook was written before `pull` existed. Copy the "
+                        "consultant's Days and wording into discovery.json by hand once, then fill again.")
+    old = {it["id"]: it for it in data.get("items", []) if "section" not in it and it.get("id")}
+    items, seen, report = [], set(), []
+    for r in sorted(k for k in sow if k > 1):
+        row = sow[r]
+        if "T" not in row and "C" not in row and "E" not in row:
+            title = row.get("A")
+            if isinstance(title, str) and title and not title.startswith("="):
+                items.append({"section": title})
+            continue
+        before = old.get(row.get("T"), {})
+        if not str(row.get("E", "")).strip() and not str(row.get("H", "")).strip():
+            continue                     # a line the consultant emptied counts as deleted (reported below)
+        it = dict(before)
+        if not before:
+            base = re.sub(r"\W+", "-", str(row.get("E", ""))[:30].lower()).strip("-") or "line"
+            it["id"] = f"{base}-r{r}"
+            report.append(f"+ added by the consultant (row {r}): {row.get('E', '')}")
+        for col, key in SOW_FIELDS.items():
+            value = row.get(col, "")
+            value = value.strip() if isinstance(value, str) else ("" if value is None else str(value))
+            if before and " ".join(value.split()) == " ".join(str(before.get(key) or "").split()):
+                continue                 # same text, only spaces or line breaks differ: keep it as it was
+            if before:
+                if key in ("need", "solution", "technical"):
+                    it["consultant"] = sorted(set(it.get("consultant", [])) | {key})
+                report.append(f"~ {key} rewritten (row {r}): {value[:70]}")
+            if value or key in it:
+                it[key] = value
+        for col, key in (("J", "days_ba"), ("K", "days_dev")):
+            value = _number(row.get(col)) if row.get(col) not in (None, "") else None
+            if value is None:
+                it.pop(key, None)
+            else:
+                it[key] = value
+        seen.add(it["id"])
+        items.append(it)
+    for i, it in old.items():
+        if i not in seen:
+            report.append(f"- deleted by the consultant: {it.get('need', '')}")
+    groups = [dat[r]["A"] for r in range(4, 40) if isinstance(dat.get(r, {}).get("A"), str) and dat[r]["A"].strip()]
+    for it in items:
+        if "section" not in it and it.get("group") and it["group"] not in groups:
+            groups.append(it["group"])
+    assumptions = [timeline[r]["A"] for r in range(68, 68 + MAX_ASSUMPTIONS)
+                   if isinstance(timeline.get(r, {}).get("A"), str) and timeline[r]["A"].strip()]
+    if groups != data.get("groups"):
+        report.append(f"~ groups: {groups}")
+    if assumptions != data.get("assumptions", []):
+        report.append("~ assumptions rewritten")
+    days = sum(1 for it in items if "days_ba" in it or "days_dev" in it)
+    report.insert(0, f"{days} line(s) with the consultant's days kept")
+    return dict(data, groups=groups, items=items, assumptions=assumptions), report
+
+
+def archive(*paths):
+    """Copy the files into versions/<date-time>/ next to the first one, before they change."""
+    folder = Path(paths[0]).resolve().parent / "versions" / datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    folder.mkdir(parents=True, exist_ok=True)
+    for p in paths:
+        if Path(p).exists():
+            shutil.copy2(p, folder / Path(p).name)
+    return folder
+
+
 def main(argv):
     try:
         if len(argv) == 5 and argv[1] == "fill":
@@ -451,6 +630,15 @@ def main(argv):
         elif len(argv) == 4 and argv[1] == "diff":
             lines = diff(*(json.load(open(a, encoding="utf-8")) for a in argv[2:4]))
             print("\n".join(lines) or "no change")
+            return 0
+        elif len(argv) == 4 and argv[1] == "pull":
+            data = json.load(open(argv[3], encoding="utf-8"))
+            new, report = pull(argv[2], data)
+            folder = archive(argv[3], argv[2])
+            Path(argv[3]).write_text(json.dumps(new, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print(f"saved: {folder}")
+            print("\n".join(report))
+            print(f"updated: {argv[3]}")
             return 0
         elif len(argv) == 3 and argv[1] == "check":
             errors, warnings = check(json.load(open(argv[2], encoding="utf-8")))

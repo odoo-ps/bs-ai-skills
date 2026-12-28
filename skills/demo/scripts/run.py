@@ -9,12 +9,14 @@ Usage:
     run.py script  <db> <version> <script.py>          run a phase script in `odoo-bin shell`, seed.py helpers in
                                                        scope; committed at the end, or nothing on the first error
     run.py install <db> <modules>                      install more apps on the same database (server restarted)
-    run.py serve   <db> [--port 8069]                  start the server in the background, wait, open the browser
+    run.py serve   <db> [--port N] [--open]            start the server in the background and wait; first free port
+                                                       from 8069 unless --port; --open opens the browser
     run.py stop    <db>                                stop the server of the database
     run.py dump    <db> <zip>                          save database + filestore as a zip (`restore` loads it)
     run.py restore <client folder> [--force]           bring the project's database back in this session: the
                                                        latest phase dump, else rebuilt by replaying the phases
-    run.py pdf     <html>                              HTML sheet -> PDF next to it (headless Chrome), then open it
+    run.py pdf     <html> [--open]                     HTML sheet -> PDF next to it (headless Chrome); --open opens it
+                                                       (only once, when it is final)
 
 The database lives in the session's PostgreSQL: the dumps and the phase scripts kept in `<client folder>/.demo/`
 (`project.json`, `phase<N>.py`) are what bring it back in a later session. Only local databases prefixed `qs_`
@@ -26,6 +28,7 @@ import glob
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -145,10 +148,29 @@ def script(db, version, path):
         sys.exit(1)
 
 
-def serve(db, port=8069):
+def free_port(start=8069, end=8099):
+    """The first port nobody listens on: another session's server on 8069 must never be mistaken for ours."""
+    for port in range(start, end + 1):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    fail(f"no free port between {start} and {end}")
+
+
+def serve(db, port=None, open_browser=False):
     guard(db)
     if running(db):
         stop(db)
+    if port is None:
+        port = free_port()
+        if port != 8069:
+            print(f"port 8069 is taken (another session?): serving on {port}")
+    elif free_port(port, port) != port:
+        fail(f"port {port} is taken; leave --port out to take the first free one")
     log = Path(tempfile.gettempdir()) / f"odev-{db}.log"
     with log.open("w") as handle:
         subprocess.Popen(["odev", "run", "--non-interactive", "-v", "WARNING", db, f"--http-port={port}"],
@@ -158,7 +180,8 @@ def serve(db, port=8069):
         try:
             if urllib.request.urlopen(url, timeout=2).status == 200:
                 print(f"serving: {url} (log {log})")
-                open_url(url)
+                if open_browser:
+                    open_url(url)
                 return
         except OSError:
             time.sleep(2)
@@ -262,7 +285,7 @@ def chrome():
     return found[-1] if found else None
 
 
-def pdf(html):
+def pdf(html, open_file=False):
     source = Path(html).resolve()
     target = source.with_suffix(".pdf")
     binary = chrome()
@@ -276,7 +299,9 @@ def pdf(html):
     if not target.exists():
         fail("PDF not produced")
     print(f"written: {target}")
-    open_url(str(target))
+    print(f"open: {target.as_uri()}")
+    if open_file:
+        open_url(str(target))
 
 
 def main():
@@ -291,7 +316,7 @@ def main():
     i = sub.add_parser("install")
     i.add_argument("db"), i.add_argument("modules")
     v = sub.add_parser("serve")
-    v.add_argument("db"), v.add_argument("--port", type=int, default=8069)
+    v.add_argument("db"), v.add_argument("--port", type=int), v.add_argument("--open", action="store_true")
     t = sub.add_parser("stop")
     t.add_argument("db")
     d = sub.add_parser("dump")
@@ -299,7 +324,7 @@ def main():
     r = sub.add_parser("restore")
     r.add_argument("folder"), r.add_argument("--force", action="store_true", help="replace the database if present")
     p = sub.add_parser("pdf")
-    p.add_argument("html")
+    p.add_argument("html"), p.add_argument("--open", action="store_true")
     args = parser.parse_args()
     if args.command == "build":
         build(args.db, args.version, args.modules, args.force, args.folder)
@@ -308,7 +333,7 @@ def main():
     elif args.command == "install":
         install(args.db, args.modules)
     elif args.command == "serve":
-        serve(args.db, args.port)
+        serve(args.db, args.port, args.open)
     elif args.command == "stop":
         stop(args.db)
     elif args.command == "dump":
@@ -316,7 +341,7 @@ def main():
     elif args.command == "restore":
         restore(args.folder, args.force)
     else:
-        pdf(args.html)
+        pdf(args.html, args.open)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ be tested without a full run (hand-written `.sko.json`).
 - Every red or orange block has a `Check:` point; at most 6 salesperson questions, 3 points per block.
 - Every non-standard demo promise is a salesperson question in run 1.
 - Nothing invented: every point rests on the qualification, the notes or a code proof.
-- Estimate written `~X h ± Y`; two runs on the same qualification give the same verdict.
+- Pack line: a colour (green, orange, red) with 1 to 3 reasons and no hour figure; two runs on the same
+  qualification give the same colour.
 - Run 2 keeps run 1's points unless the notes close them; handover changes are listed.
 - Expected red points per fixture are noted next to the fixtures, locally.

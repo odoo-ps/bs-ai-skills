@@ -2,9 +2,9 @@
 """Render the kick-off documents of a client folder, after checking them (ERROR = fix it, WARNING = read it).
 
 Usage:
-    render.py guide    <client folder> [--no-open]   .kickoff.json            -> KICKOFF_<slug>.html
-    render.py analysis <client folder> [--no-open]   .ko1.json (+ guide)      -> KO1_<slug>.html
-    render.py phasing  <client folder> [--no-open]   .phasing.json (+ .ko1)   -> PHASING_<slug>.html + .pdf
+    render.py guide    <client folder> [--open]     .kickoff.json            -> KICKOFF_<slug>.html
+    render.py analysis <client folder> [--open]     .ko1.json (+ guide)      -> KO1_<slug>.html
+    render.py phasing  <client folder> [--open]     .phasing.json (+ .ko1)   -> PHASING_<slug>.html + .pdf
     render.py status   <client folder>               coverage of the KO1 and whether the phasing can be final
 
 Each written file is printed with its file:// link and opened in the default application when a desktop is
@@ -68,7 +68,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("document", choices=("guide", "analysis", "phasing", "status"))
     parser.add_argument("client_dir", type=Path)
-    parser.add_argument("--no-open", action="store_true", help="do not open the result")
+    parser.add_argument("--open", action="store_true", help="open the result once it is final (default: do not open)")
+    parser.add_argument("--no-open", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old calls
     args = parser.parse_args()
     if args.document == "status":
         print_status(load(args.client_dir, analysis.FILE), load(args.client_dir, guide.FILE))
@@ -77,7 +78,7 @@ def main():
     written = runner(args.client_dir, Report())
     if not written:
         sys.exit(1)
-    if not args.no_open:
+    if args.open:
         for path in written:
             open_viewer(path)
 

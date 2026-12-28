@@ -5,9 +5,10 @@ description:
     already configured for the phase and filled with fictitious data shaped on the client (from /sko and /kickoff),
     then writes a PDF in two parts: the scenarios to test, and how everything was set up, to redo it in the client's
     database. Standard first, Studio only with a Custom plan, never code. Use for /demo, 'build phase N', or once
-    the phasing of /kickoff is final."
+    the phasing of /kickoff is final. Also in French: 'fais la démo', 'monte la démo', 'prépare la base de test',
+    'configure la phase 1', 'prépare la config'."
 metadata:
-    version: "1.1"
+    version: "1.2"
 ---
 
 # /demo — a ready test database per phase
@@ -52,8 +53,10 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
    `COMMITTED`.
 4. **Check** in the database, with a short script, what the scenarios will show (lots, traceability, states).
 5. **Hand over clean**: if the build needed several tries, `run.py build --force` once so numbers start at 1;
-   `run.py serve`; `run.py dump <db> <client folder>/<db>_phase<N>.zip`.
-6. **Write the PDF** (`references/sheet.md`), `run.py pdf`. It opens by itself; so does the database in the browser.
+   `run.py serve` (first free port from 8069: another session may hold 8069; give the port it prints);
+   `run.py dump <db> <client folder>/<db>_phase<N>.zip`.
+6. **Write the PDF** (`references/sheet.md`), `run.py pdf`. Nothing opens while you fix it: once it is final,
+   `run.py pdf <html> --open`, then open the database once (`run.py serve <db> --open`, or the URL it printed).
 7. **Report** in 3 lines: database and logins, what the phase covers, what is still to confirm.
 
 ## Rules
@@ -72,6 +75,8 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 ## Changelog
 
+- 1.2 — nothing opens before the end (`--open` on `pdf` and `serve`); `serve` takes the first free port
+  from 8069 (another session may hold it); French trigger phrases.
 - 1.1 — decision cards before building (standard → Studio → development, effort, lines of code, plan, upkeep);
   the build follows the answers, recorded in `.demo/decisions.json`; small developments built in the demo and
   documented in `developpements/`.

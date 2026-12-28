@@ -6,9 +6,10 @@ description:
     import, numbered in the order Odoo needs (categories, companies before their contacts, products...), every
     column titled with the field's technical name so the import screen links it by itself, values cleaned to what
     the version accepts. Replayed on a blank local database of the same version before it is handed over (a few
-    seconds). Use for /import, 'clean these files for import', or client data files to load into Odoo."
+    seconds). Use for /import, 'clean these files for import', or client data files to load into Odoo. Also in French: 'nettoie ces fichiers',
+    'prépare les imports', 'mets ça au format d'import', 'reprise de données'."
 metadata:
-    version: "1.0"
+    version: "1.1"
 ---
 
 # /import: client files → one Excel ready to import
@@ -43,7 +44,7 @@ file cannot be understood at all.
    `~/odev/virtualenvs/<version>/bin/python <skill>/scripts/build.py build import.json Imports_<Client>.xlsx`, then
    `python3 <skill>/scripts/test_import.py import.json Imports_<Client>.xlsx`. Fix what fails and run again; stop
    when it prints ALL SHEETS PASS.
-4. **Open the Excel** (`xdg-open`) and **reply in chat, short:** the sheets in order with their row counts, the rows
+4. **Open the Excel once**, after ALL SHEETS PASS (`xdg-open`), and **reply in chat, short:** the sheets in order with their row counts, the rows
    to ask the client about (missing or doubtful values), the warnings of the test (e.g. imported as persons).
 
 ## Files
@@ -52,3 +53,7 @@ file cannot be understood at all.
 | Import order, recipes per object, version traps | `references/recipes.md` |
 | Workbook format and checks | `scripts/build.py` (docstring) |
 | Fields of a version, replay test | `scripts/test_import.py` (docstring) |
+
+## Changelog
+
+- 1.1 — the Excel opens once, after all sheets pass; French trigger phrases.

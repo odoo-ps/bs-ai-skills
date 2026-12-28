@@ -5,12 +5,43 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 
 | Skill | When | You give | You get |
 |---|---|---|---|
-| [`sko`](skills/sko/SKILL.md) | 1. Before the kick-off | The sales qualification, then your handover notes | A one-page PDF: questions for sales, points to check, estimate vs pack |
+| [`sko`](skills/sko/SKILL.md) | 1. Before the kick-off | The sales qualification, then your handover notes | A one-page PDF: questions for sales, points to check, a colour for the fit with the pack |
 | [`kickoff`](skills/kickoff/SKILL.md) | 2. Kick-off | `/sko` done, then the kick-off notes | The question guide to paste in the task, then what still blocks and the phasing slide |
 | [`demo`](skills/demo/SKILL.md) | 3. Configuration | The phase to build | A test database configured with fictitious data, and a PDF: what to test, how to set it up |
 | [`presales`](skills/presales/SKILL.md) | Any time | A presales ticket | The questions to ask first, then the answer with screenshots, ready to paste |
-| [`discovery`](skills/discovery/SKILL.md) | Discovery Analysis | The workshop notes | The Statement of Work of the QS template, filled; you enter the days |
+| [`discovery`](skills/discovery/SKILL.md) | Discovery Analysis | The workshop notes | The Statement of Work of the QS template, filled; you enter the days, kept on the next run |
 | [`import`](skills/import/SKILL.md) | Any time | The client's data files | One Excel ready to import, one sheet per import, already tested |
+
+## Lexique
+
+**Say it in your own words.** Typing the command is not needed: these phrases start the skill too.
+
+| Skill | Phrases |
+|---|---|
+| `sko` | « prépare le KO1 », « analyse la qualif », « voici la qualification », « voici mes notes de passation » |
+| `kickoff` | « prépare le kick-off », « les questions du KO1 », « voici les notes du KO1 », « fais le phasing » |
+| `demo` | « fais la démo », « monte la démo », « prépare la base de test », « configure la phase 1 » |
+| `presales` | « ticket presales », « réponds au commercial », « est-ce possible dans Odoo » |
+| `discovery` | « voici les notes de l'atelier », « fais la discovery », « mets à jour la discovery » |
+| `import` | « nettoie ces fichiers », « prépare les imports », « reprise de données » |
+
+**Words used by the skills**
+
+| Word | Meaning |
+|---|---|
+| Qualif (qualification) | The salesperson's form: pack, apps sold, the client's expectations, contacts, deadlines |
+| Passation (handover) | The meeting where the salesperson hands the client over to the consultant |
+| SKO | The consultant's preparation of the kick-off: run 1 on the qualif, run 2 after the handover |
+| KO1 | The first meeting with the client (kick-off) |
+| Pack | The hours sold to the client (Success Pack) |
+| 🟢 🟠 🔴 | Fits / to frame or tight / can tip into development or does not fit |
+| Phasing | The plan in phases shown to the client after the KO1; each phase is then built with `demo` |
+| SPoC | The client's single point of contact, the key user trained first |
+| Statement of Work | The Discovery backlog: one line per need, with its Odoo solution; both quote and roadmap |
+| Must / Nice / Drop / To be clarified | Priority of a Discovery line: needed, nice to have, left out, still open |
+| STD / DEV / INTG / DATA | Type of a Discovery line: standard (Studio included), code, integration, data import |
+| Days BA / Days DEV | The consultant's days (analyst / developer) per line; the AI only suggests them on the side |
+| `versions/` | Earlier versions of a Discovery workbook, saved before each new run |
 
 ## Install
 
@@ -33,5 +64,5 @@ Python 3, Chrome (odev provides one) for the PDF and the screenshots.
 - **No client data**: `clients/` and `tests/*/fixtures/` are ignored by git.
 - A skill stays generic: nothing client-specific in `skills/`.
 - Everything in English; Odoo commit format (`[ADD] sko: …`, `[IMP]`, `[FIX]`).
-- Tests: `python3 -m unittest discover -s tests/<skill>` (sko: cases in `tests/sko/README.md`); real datasets stay
+- Tests: `python3 -m unittest discover -s tests/<skill>` (sko: also the end-to-end cases in `tests/sko/README.md`); real datasets stay
   local.

@@ -17,7 +17,8 @@ otherwise from the consultant (it goes in the salesperson questions in run 1).
 **Under-sold scope**: a flow the client describes needs an app that was not sold (e.g. "we invoice at the
 counter" without Point of Sale, "monthly box" without Subscriptions, field work without Field Service). It is a
 red block titled `Not sold — <app>` and always a salesperson question: was it left out on purpose, sold later, or
-missed? Never add it to the estimate silently: the note says what it would add (`+ ~X h if added`).
+missed? It weighs on the colour (`estimate.md`), and the pack note says it would need more hours if added,
+without a figure.
 
 ## 2. What to look for in the qualification
 

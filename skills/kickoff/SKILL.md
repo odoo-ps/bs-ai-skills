@@ -6,9 +6,10 @@ description:
     everyday words and the client's language). After: from the KO1 notes (Gemini transcript, minutes, the filled
     task), writes the KO1 analysis (blocking and missing points, tricky set-ups, documents to prepare) and, once
     nothing blocks, the phasing slide shown to the client. Use for /kickoff, after /sko run 2, or whenever
-    KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing."
+    KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing. Also in
+    French: 'prépare le kick-off', 'les questions du KO1', 'voici les notes du KO1', 'fais le phasing'."
 metadata:
-    version: "2.0"
+    version: "2.1"
 ---
 
 # /kickoff — from the question guide to the phasing
@@ -48,13 +49,14 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
    and the notes. Nothing else from the client is needed.
 2. **Write** the JSON of the stage, following its reference, in the client's language.
 3. **Render**: `python3 <skill>/scripts/render.py <guide|analysis|phasing> <client folder>`. Fix every ERROR, read
-   every WARNING, render again. The document opens by itself.
+   every WARNING, render again. Nothing opens while you fix: once the document is final, render it one last time
+   with `--open`, so it opens once.
 4. **After an analysis**, `render.py status <client folder>`: `final` → write `.phasing.json` and render the phasing
    now, without asking; `provisional only` → stop, unless the consultant asked for the phasing (it then carries the
    PROVISIONAL banner by itself).
    A final phasing is the input of `/demo`, which builds the test database of each phase.
 5. **Report** in 2–3 lines: what was opened, the coverage, what blocks. Never a link the consultant must click:
-   the files open by themselves; to open one again, open it.
+   the final files were opened once with `--open`; to open one again, open it.
 
 ## Rules
 
@@ -70,6 +72,8 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 
 ## Changelog
 
+- 2.1 — the guide starts with the questions still to ask; what is already known moves to the bottom;
+  documents open once, at the end (`--open`); French trigger phrases.
 - 2.0 — after the KO1: analysis of the notes (coverage per question, blocking and missing points, tricky set-ups,
   documents) and the phasing slide (Gantt, project management first, hours vs pack, automatic PROVISIONAL banner,
   edit mode and PDF); one renderer for the three documents, unit tests.
