@@ -12,6 +12,8 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 | [`discovery`](skills/discovery/SKILL.md) | Discovery Analysis | The workshop notes | The Statement of Work of the QS template, filled; you enter the days, kept on the next run |
 | [`import`](skills/import/SKILL.md) | Any time | The client's data files | One Excel ready to import, one sheet per import, already tested |
 
+**Language of what the skills produce:** English by default; French when what you give is in French, or when you ask for it.
+
 ## Lexique
 
 **Say it in your own words.** Typing the command is not needed: these phrases start the skill too.
