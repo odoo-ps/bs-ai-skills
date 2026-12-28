@@ -68,9 +68,34 @@ def running(db):
                           capture_output=True).returncode == 0
 
 
+OPEN_STAMPS = Path(tempfile.gettempdir()) / "qs-skills-opened.json"
+OPEN_AGAIN_AFTER = 600   # seconds: the same document is never opened twice in a row (one window per document)
+
+
+def first_open(target):
+    """True the first time a document is opened, False if it was opened less than 10 minutes ago."""
+    key = str(target)
+    try:
+        stamps = json.loads(OPEN_STAMPS.read_text())
+    except (OSError, ValueError):
+        stamps = {}
+    now = time.time()
+    stamps = {k: t for k, t in stamps.items() if now - t < OPEN_AGAIN_AFTER}
+    if key in stamps:
+        print(f"already open: {key} (not opened again)")
+        return False
+    stamps[key] = now
+    try:
+        OPEN_STAMPS.write_text(json.dumps(stamps))
+    except OSError:
+        pass
+    return True
+
+
 def open_url(url):
     opener = shutil.which("xdg-open") or shutil.which("open")
-    if opener and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or sys.platform == "darwin"):
+    if opener and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or sys.platform == "darwin") \
+            and first_open(url):
         subprocess.Popen([opener, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 

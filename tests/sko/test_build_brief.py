@@ -123,5 +123,15 @@ class TestLinks(unittest.TestCase):
         self.assertIn("always green", " ".join(build_brief.check(data)[0]))
 
 
+class TestOpenOnce(unittest.TestCase):
+    def test_same_document_is_opened_once(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            build_brief.OPEN_STAMPS = Path(tmp, "stamps.json")
+            self.assertTrue(build_brief.first_open("/x/SKO_a.pdf"))
+            self.assertFalse(build_brief.first_open("/x/SKO_a.pdf"))     # second --open in the same prompt
+            self.assertTrue(build_brief.first_open("/x/SKO_b.pdf"))      # another document still opens
+
+
 if __name__ == "__main__":
     unittest.main()

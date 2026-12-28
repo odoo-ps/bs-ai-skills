@@ -10,7 +10,7 @@ description:
     notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
     'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.5"
+    version: "2.6"
 ---
 
 # /sko — one-page brief before the handover and the KO1
@@ -86,8 +86,8 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
    needs, facts and proofs.
 6. **Render**: `python3 <skill>/scripts/build_brief.py <client folder>`. Fix every ERROR, read every WARNING,
    render again. Aim for one page; a very big project may take several, as long as every line is concrete. When it is
-   final, render once more with `--open`: the page opens once, never
-   after an intermediate render.
+   final, render once more with `--open`, **except in run 2**: the `kickoff` guide follows in the same prompt and
+   is the one that opens (one window per prompt).
 7. **Report** in 3 lines: the page's `file://` link (the `open:` line the renderer prints), the colour and its
    main reason, the top red point. Run 1: "after the handover, just paste your
    notes here". Run 2: then run the `kickoff` skill on the same folder, without asking.
@@ -103,10 +103,14 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 - **Writes**: the client folder only (`.sko.json`, `SKO_<slug>.html`, `SKO_<slug>.pdf`). Never the skill, never Odoo.
 - **Client data stays local**: never committed, never sent anywhere.
 - **The brief is internal**: it is for the consultant, never sent to the client.
+- **One window per prompt.** Only the last document of the prompt opens, once, at the end; the others are
+  given as their `file://` links. Never `--open` on an intermediate render, never `xdg-open` by hand (the
+  scripts refuse to open the same document twice in 10 minutes anyway).
 - **Language**: English by default; French when what the consultant gives is in French (qualification, handover notes) or when they ask for it. (`"language": "fr"`).
 
 ## Changelog
 
+- 2.6 — one window per prompt: in run 2 only the kickoff guide opens; the same page never opens twice.
 - 2.5 — a very big project may take several pages, as long as every line is concrete.
 - 2.4 — the brief is a page with a copy button that keeps its look once pasted in Odoo, plus the PDF.
 - 2.3 — the limit between Studio, light code and development is the one of `presales`; the verdict is printed on

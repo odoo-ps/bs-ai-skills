@@ -9,7 +9,7 @@ description:
     KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing. Also in
     French: 'prépare le kick-off', 'les questions du KO1', 'voici les notes du KO1', 'fais le phasing'."
 metadata:
-    version: "2.3"
+    version: "2.4"
 ---
 
 # /kickoff — from the question guide to the phasing
@@ -49,14 +49,15 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
    and the notes. Nothing else from the client is needed.
 2. **Write** the JSON of the stage, following its reference, in the language of the rules below.
 3. **Render**: `python3 <skill>/scripts/render.py <guide|analysis|phasing> <client folder>`. Fix every ERROR, read
-   every WARNING, render again. Nothing opens while you fix: once the document is final, render it one last time
-   with `--open`, so it opens once.
+   every WARNING, render again. Nothing opens while you fix. At the very end of the prompt, render **only the last
+   document** once more with `--open`: the guide (after `/sko` run 2), or the phasing when it follows the analysis,
+   else the analysis.
 4. **After an analysis**, `render.py status <client folder>`: `final` → write `.phasing.json` and render the phasing
    now, without asking; `provisional only` → stop, unless the consultant asked for the phasing (it then carries the
    PROVISIONAL banner by itself).
    A final phasing is the input of `/demo`, which builds the test database of each phase.
-5. **Report** in 2–3 lines: what was opened, the coverage, what blocks. Never a link the consultant must click:
-   the final files were opened once with `--open`; to open one again, open it.
+5. **Report** in 2–3 lines: what was opened, the coverage, what blocks, and the `file://` links of the other
+   documents of the prompt (the sko PDF after run 2, the analysis next to the phasing).
 
 ## Rules
 
@@ -68,10 +69,14 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 - **The phasing is shown to the client**: nothing internal on it (risks, salesperson, hours of a single point).
 - **Read-only on the Odoo repositories**, as in `/sko`. **Writes**: the client folder only. Client data stays local.
 - **Guardrails**: the same as `/sko`, already checked for this client.
+- **One window per prompt.** Only the last document of the prompt opens, once, at the end; the others are
+  given as their `file://` links. Never `--open` on an intermediate render, never `xdg-open` by hand (the
+  scripts refuse to open the same document twice in 10 minutes anyway).
 - **Language**: English by default; French when what the consultant gives is in French (`.sko.json` language, KO1 notes) or when they ask for it.
 
 ## Changelog
 
+- 2.4 — one window per prompt: only the last document opens; the same page never opens twice.
 - 2.3 — the alias domain question is always in the guide, and recalled after the KO1 when it has no answer; the copy button keeps the colours and
   sizes once pasted in Odoo (script shared with `sko`).
 - 2.2 — an app not in the quote is a suggestion, never a blocking point.

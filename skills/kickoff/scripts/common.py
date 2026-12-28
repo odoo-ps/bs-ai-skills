@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 from pathlib import Path
 
@@ -83,11 +84,37 @@ def write(path, content):
     print(f"open: {Path(path).resolve().as_uri()}")
 
 
+OPEN_STAMPS = Path(tempfile.gettempdir()) / "qs-skills-opened.json"
+OPEN_AGAIN_AFTER = 600   # seconds: the same document is never opened twice in a row (one window per document)
+
+
+def first_open(target):
+    """True the first time a document is opened, False if it was opened less than 10 minutes ago."""
+    key = str(target)
+    try:
+        stamps = json.loads(OPEN_STAMPS.read_text())
+    except (OSError, ValueError):
+        stamps = {}
+    now = time.time()
+    stamps = {k: t for k, t in stamps.items() if now - t < OPEN_AGAIN_AFTER}
+    if key in stamps:
+        print(f"already open: {key} (not opened again)")
+        return False
+    stamps[key] = now
+    try:
+        OPEN_STAMPS.write_text(json.dumps(stamps))
+    except OSError:
+        pass
+    return True
+
+
 def open_viewer(path):
     """Open a file in the desktop's default application, detached; silent when no desktop is reachable."""
     opener = shutil.which("xdg-open") or shutil.which("open")
     desktop = os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or sys.platform == "darwin"
     if not opener or not desktop:
+        return
+    if not first_open(Path(path).resolve()):
         return
     try:
         subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
