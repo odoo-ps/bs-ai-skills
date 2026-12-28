@@ -34,7 +34,7 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 | SKO | The consultant's preparation of the kick-off: run 1 on the qualif, run 2 after the handover |
 | KO1 | The first meeting with the client (kick-off) |
 | Pack | The hours sold to the client (Success Pack) |
-| 🟢 🟠 🔴 | Fits / to frame or tight / can tip into development or does not fit |
+| 🟢 🟠 🔴 | sko pack: large / tendu / trop court · app points: standard / to frame / can tip into development |
 | Phasing | The plan in phases shown to the client after the KO1; each phase is then built with `demo` |
 | SPoC | The client's single point of contact, the key user trained first |
 | Statement of Work | The Discovery backlog: one line per need, with its Odoo solution; both quote and roadmap |

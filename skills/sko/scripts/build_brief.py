@@ -38,9 +38,8 @@ LABELS = {
         "run1": "run 1: qualification only, before the handover",
         "run2": "run 2: after the handover",
         "assumed": "assumed",
-        "pack": "Pack {hours} h sold → {verdict}",
-        "nopack": "Pack hours unknown → {verdict}",
-        "verdicts": {"green": "fits comfortably", "orange": "tight", "red": "does not fit"},
+        "pack": "Pack: {verdict}",
+        "verdicts": {"green": "comfortable", "orange": "tight", "red": "too short"},
         "salesperson": "Ask the salesperson",
         "handover": "Changed at handover",
         "apps": "Points to check, by app",
@@ -52,9 +51,8 @@ LABELS = {
         "run1": "run 1 : qualif seule, avant la passation",
         "run2": "run 2 : après la passation",
         "assumed": "supposée",
-        "pack": "Pack de {hours} h vendu → {verdict}",
-        "nopack": "Heures du pack inconnues → {verdict}",
-        "verdicts": {"green": "tient largement", "orange": "tendu", "red": "ne tient pas"},
+        "pack": "Pack : {verdict}",
+        "verdicts": {"green": "large", "orange": "tendu", "red": "trop court"},
         "salesperson": "Questions au commercial",
         "handover": "Changé à la passation",
         "apps": "Points à vérifier, par app",
@@ -192,8 +190,7 @@ def render(data, slug):
                                  lab["run1"] if data["run"] == 1 else lab["run2"]) if x)
     out = [f"<h1><small>SKO</small>{html.escape(data['client'])}</h1>", f"<div class=\"sub\">{html.escape(sub)}</div>",
            f"<div class=\"pack {v}\"><b><i class=\"light\"></i>"
-           + html.escape((lab["pack"] if pack.get("hours") else lab["nopack"]).format(
-               hours=f"{pack.get('hours', 0):g}", verdict=lab["verdicts"][v])) + "</b>"
+           + html.escape(lab["pack"].format(verdict=lab["verdicts"][v])) + "</b>"   # no hour figure in the title
            + ("<ul>" + "".join(f"<li>{rich(w)}</li>" for w in pack.get("why") or []) + "</ul>" if pack.get("why") else "")
            + (f"<span>{rich(pack['note'])}</span>" if pack.get("note") else "") + "</div>"]
     top, title = (data.get("salesperson"), lab["salesperson"]) if data["run"] == 1 else (data.get("handover"), lab["handover"])

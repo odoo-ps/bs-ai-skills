@@ -6,9 +6,9 @@ at a glance whether to act before the KO1.
 
 | `fit` | Meaning | Typical case |
 |---|---|---|
-| `green` | Fits comfortably | Standard flows, few apps for the pack, no 🔴 point |
-| `orange` | Tight | Fits only if nothing goes wrong: many apps for the pack, a heavy 🟠 unknown, imports with cleaning |
-| `red` | Does not fit | A 🔴 point that can tip into development, an app needed but not sold, a scope far larger than the pack |
+| `green` | Comfortable (FR: large) | Standard flows, few apps for the pack, no 🔴 point |
+| `orange` | Tight (FR: tendu) | Fits only if nothing goes wrong: many apps for the pack, a heavy 🟠 unknown, imports with cleaning |
+| `red` | Too short (FR: trop court) | A 🔴 point that can tip into development, an app needed but not sold, a scope far larger than the pack |
 
 - `why`: 1 to 3 short reasons, the ones that weigh most ("Website + POS + Manufacturing for a 50 h pack",
   "Keg deposit does not exist in Odoo"). No hour figure, no estimate, not even rounded.

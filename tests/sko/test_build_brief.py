@@ -51,7 +51,8 @@ class TestFit(unittest.TestCase):
     def test_render_shows_colour_and_reasons_not_hours(self):
         page = build_brief.render(brief(fit="red", why=["Keg deposit does not exist"]), "demo")
         self.assertIn('class="pack red"', page)
-        self.assertIn("does not fit", page)
+        self.assertIn("Pack: too short", page)
+        self.assertNotIn("50 h", page.split("<ul>")[0])          # no hour figure in the pack title
         self.assertIn("Keg deposit does not exist", page)
         self.assertNotIn("±", page)
 

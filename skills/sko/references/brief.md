@@ -5,8 +5,8 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
 ## Layout (fixed, rendered by `build_brief.py`)
 
 1. Title: `SKO` badge + client name; one grey line: activity · platform · version (assumed or not) · run.
-2. Pack line: a colour light, `Pack 50 h sold → does not fit`, its 1 to 3 reasons and one sentence of advice
-   (`estimate.md`). Never an hour estimate.
+2. Pack line: a colour light and `Pack: comfortable | tight | too short` (FR: `large | tendu | trop court`), no
+   hour figure in it; then its 1 to 3 reasons and one sentence of advice (`estimate.md`).
 3. Run 1: **Ask the salesperson** — run 2: **Changed at handover**.
 4. **Points to check, by app**: red first, then orange, then one or two green lines.
 
