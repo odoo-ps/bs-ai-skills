@@ -14,7 +14,7 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 
 **Language of what the skills produce:** English by default; French when what you give is in French, or when you ask for it.
 
-## Lexique
+## Lexicon
 
 **Say it in your own words.** Typing the command is not needed: these phrases start the skill too.
 
@@ -36,7 +36,7 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 | SKO | The consultant's preparation of the kick-off: run 1 on the qualif, run 2 after the handover |
 | KO1 | The first meeting with the client (kick-off) |
 | Pack | The hours sold to the client (Success Pack) |
-| 🟢 🟠 🔴 | sko pack: large / tendu / trop court · app points: standard / to frame / can tip into development |
+| 🟢 🟠 🔴 | sko pack: comfortable / tight / too short (FR: large / tendu / trop court) · app points: standard / to frame / can tip into development |
 | Phasing | The plan in phases shown to the client after the KO1; each phase is then built with `demo` |
 | SPoC | The client's single point of contact, the key user trained first |
 | Statement of Work | The Discovery backlog: one line per need, with its Odoo solution; both quote and roadmap |
@@ -58,13 +58,23 @@ ln -s "$PWD/skills/discovery" ~/.claude/skills/discovery
 ln -s "$PWD/skills/import" ~/.claude/skills/import
 ```
 
+**With odev** the skills of this branch are installed for you (`skills.branches` set to `odoo-ps/bs-ai-skills:qs-ai`)
+and refreshed once a day. To get the latest version now:
+
+```bash
+git -C ~/odoo/repositories/odoo-ps/bs-ai-skills pull origin qs-ai
+```
+
+Check the version in the Changelog at the bottom of each `SKILL.md`.
+
 Requirements: `odev` and the Odoo Community (+ Enterprise) sources it manages (`~/odoo/repositories/odoo/`),
-Python 3, Chrome (odev provides one) for the PDF and the screenshots.
+Python 3, Chrome (odev provides one) for the PDF and the screenshots. `discovery` needs the department's
+`[QS] Discovery Analysis Template.xlsx`; `import` uses `openpyxl` (in odev's virtualenvs).
 
 ## Repository rules
 
 - **No client data**: `clients/` and `tests/*/fixtures/` are ignored by git.
 - A skill stays generic: nothing client-specific in `skills/`.
 - Everything in English; Odoo commit format (`[ADD] sko: …`, `[IMP]`, `[FIX]`).
-- Tests: `python3 -m unittest discover -s tests/<skill>` (sko: also the end-to-end cases in `tests/sko/README.md`); real datasets stay
-  local.
+- Tests: `python3 -m unittest discover -s tests/<skill>`; sko also has end-to-end cases in `tests/sko/README.md`.
+  Real datasets stay local.
