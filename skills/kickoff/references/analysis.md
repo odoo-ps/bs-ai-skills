@@ -16,9 +16,11 @@ Transcripts are noisy: fix Odoo words silently; a figure, a date or a name that 
 ## 2. Sort what is left
 
 - **Blocking**: without it, the phases, the hours or the go-live cannot be planned honestly (a legal rule, an
-  irreversible setting, an app wanted but not sold, a deadline without a year). Each item gets a short `topic` (it
+  irreversible setting, a deadline without a year). Each item gets a short `topic` (it
   shows on a provisional phasing), the `text`, `who` answers, and `q` when it comes from a guide question.
 - **Missing, not blocking**: needed to configure, not to plan. Same fields, no topic.
+- **App not in the quote**: never blocking, adding an Odoo app is easy. It is a suggestion; only a need that no app
+  covers can block.
 - **Tricky to set up**: what the notes reveal that is borderline or can turn into dev (two features that do not work
   together, a provider the version does not support, a rule the standard handles only partly). Check in the code
   when the point presumes a feature (`../sko/scripts/odoo_source.py`); say the standard way out in plain words.

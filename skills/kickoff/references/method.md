@@ -50,8 +50,8 @@ not the app name. Number the sections.
   question.
 - **Then the questions to dig**, the most important first: the ones whose answer changes the set-up, the budget or
   the phasing come before the details.
-- **Red and orange points of the `/sko` brief** become questions here, in plain words; an app the client wants but
-  that was not sold is asked as such ("… (not in the quote)").
+- **Red and orange points of the `/sko` brief** become questions here, in plain words; an app the client could use but
+  that is not in the quote is a suggestion, asked last in its section ("… (not in the quote)").
 
 ## 4. Writing a question
 

@@ -9,6 +9,8 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
    hour figure in it; then its 1 to 3 reasons and one sentence of advice (`estimate.md`).
 3. Run 1: **Ask the salesperson** — run 2: **Changed at handover**.
 4. **Points to check, by app**: red first, then orange, then the green lines, the `Suggestion — <app>` block last.
+   Next to each title, the verdict of the block (standard, Studio, light code, possible development, development),
+   computed from its needs: do not repeat it in the title.
 
 ## Writing rules
 
@@ -46,19 +48,22 @@ The working file of the client folder; the next run reads it instead of redoing 
            "note": "Raise a top-up with the salesperson before the KO1."},
   "salesperson": ["**Keg deposit** was shown in the demo but does not exist in Odoo. What exactly was promised?"],
   "handover": [],
-  "needs": [{"need": "Track deposits on kegs", "verdict": "dev", "ref": "no 'deposit|returnable|consign' in stock, point_of_sale, sale, product"},
-            {"need": "Quotes from the product catalogue", "verdict": "standard", "ref": "standard"}],
+  "needs": [{"id": "n1", "need": "Track deposits on kegs", "verdict": "dev", "ref": "no 'deposit|returnable|consign' in stock, point_of_sale, sale, product"},
+            {"id": "n2", "need": "Quotes from the product catalogue", "verdict": "standard", "ref": "standard"}],
   "apps": [
-    {"title": "Inventory · POS — keg deposit", "flag": "red",
+    {"title": "Inventory · POS — keg deposit", "flag": "red", "needs": ["n1"],
      "points": ["Not in Odoo, and Studio cannot do it: development, or a manual workaround to design",
-                "Check: kegs numbered? deposit amount? is a manual deposit line OK for go-live?"]}
+                "Check: kegs numbered? deposit amount? is a manual deposit line OK for go-live?"]},
+    {"title": "Suggestion — Barcode", "flag": "green", "suggestion": true,
+     "points": ["Standard, goes with Inventory: scanning at receptions"]}
   ],
   "facts": ["scope: Sales, POS, Inventory, Manufacturing, Purchase, eCommerce, Invoicing (qualif)"],
   "proofs": [{"topic": "keg deposit", "branch": "20.0", "ref": "no 'deposit|returnable|consign' in stock, point_of_sale, sale, product"}]
 }
 ```
 
-`needs`: every need with its verdict (`flags.md`, section 0): `standard`, `studio`, `maybe_dev` or `dev`.
+`needs`: every need with its `id` and verdict (`flags.md`, section 0): `standard`, `studio`, `light_code`,
+`maybe_dev` or `dev`. In `apps`, `needs` lists the ids the block covers; a block about no need (deadline, SPoC) has none.
 `facts`: the few facts the next run needs (scope, pack, deadline, contacts' roles, source in brackets). `proofs`:
 one entry per code check. None of them is printed.
 
@@ -67,6 +72,6 @@ one entry per code check. None of them is printed.
 Read `.sko.json` and the notes. Notes win over the qualification. Then:
 - `run` → 2; `salesperson` → emptied: each answer either closes a point or moves into its app block;
 - `handover`: what the notes changed or added (max 6, one line each: "Keg deposit: manual line accepted for go-live");
-- `needs`: keep the verdicts, change only those the notes or the code contradict, add the new needs;
+- `needs`: keep the ids and the verdicts, change only those the notes or the code contradict, add the new needs;
 - update flags, points and the colour with its reasons; check in the code only what is new. A `.sko.json`
   from before the colours still has `estimate` / `spread`: replace them with `fit` and `why`.

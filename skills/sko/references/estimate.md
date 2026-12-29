@@ -7,10 +7,10 @@ at a glance whether to act before the KO1.
 | `fit` | Meaning | Typical case |
 |---|---|---|
 | `green` | Comfortable (FR: large) | Neither of the two cases below |
-| `orange` | Tight (FR: tendu) | No confirmed development, but the weight of the scope is around the pack |
-| `red` | Too short (FR: trop court) | At least one need with the verdict `dev`, or a scope far larger than the pack |
+| `orange` | Tight (FR: tendu) | No confirmed development, but the weight of the scope is between 85 % and 130 % of the pack |
+| `red` | Too short (FR: trop court) | At least one need with the verdict `dev`, or a weight above 130 % of the pack |
 
-Apply the rule in that order: `red`, then `orange`, else `green`. Needs that are only `maybe_dev` do not change the
+Apply the rule in that order: `red`, then `orange`, else `green`. Needs that are only `maybe_dev` or `light_code` do not change the
 colour: they are the 🟠 points, and `why` says how many there are. An app not in the sold scope never changes it.
 
 - `why`: 1 to 3 short reasons, the ones that weigh most ("Website + POS + Manufacturing for a 50 h pack",
@@ -22,9 +22,9 @@ colour: they are the 🟠 points, and `why` says how many there are. An app not 
 ## How to choose the colour
 
 Use the grid below **in your head only**, as a sense of weight: add the lines of the sold scope, the add-ons the
-qualification triggers, the imports (closed list below), each 🔴 and heavy 🟠 point, plus project management
-(~15 %). Compare the sum with the pack: under → green; around it → orange; far over → red. Suggested apps are not
-added. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
+qualification triggers, the imports (closed list below), plus project management (15 %). Take the middle value of
+each line. Compare the sum with the pack: under 85 % → green; 85 to 130 % → orange; above → red. The 🔴 and 🟠
+points and the suggested apps are not added. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
 
 ## Weight grid (internal aid, never written; small company, standard flows, setup + SPoC training)
 
@@ -53,8 +53,6 @@ added. The sum is never written: not in the brief, not in `.sko.json`, not in th
 | Expenses | 2.5 ± 0.5 |
 | Dashboards / Spreadsheet | 2 ± 1 |
 | Studio, per listed customisation | 2 ± 1 |
-| Dev-risk point (🔴) | 5 ± 3 |
-| Borderline point (🟠, heavy unknown) | 2 ± 1 |
 | Standard connector (carrier, payment) | 2 ± 1 |
 | Import, per object | 2 ± 1 |
 | Bill of materials import | 5 ± 3 |
@@ -66,5 +64,4 @@ Out of the grid: webdesign, SEO, development.
 stocks or makes) · pricelists (only if several) · vendor prices (Purchase) · initial stock (Inventory) · bills of
 materials (Manufacturing) · employees (HR) · open balances / opportunities (only if a migration is mentioned).
 
-No double count: work tied to a line (terminal, intervention report) is not counted again as Studio or as a
-flagged point.
+No double count: work tied to a line (terminal, intervention report) is not counted again as Studio.

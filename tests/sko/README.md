@@ -27,7 +27,7 @@ be tested without a full run (hand-written `.sko.json`).
 - Nothing invented: every point rests on the qualification, the notes or a code proof.
 - Pack line: a colour (green, orange, red) with 1 to 3 reasons and no hour figure; two runs on the same
   qualification give the same colour.
-- One verdict per need (standard, Studio, maybe dev, dev) in `.sko.json`; two runs give the same verdicts.
+- One verdict per need (standard, Studio, light code, maybe dev, dev) in `.sko.json`; two runs give the same verdicts.
 - An app not in the sold scope is only a suggestion: green block, no effect on the colour.
 - Run 2 keeps run 1's points unless the notes close them; handover changes are listed.
 - Expected red points per fixture are noted next to the fixtures, locally.

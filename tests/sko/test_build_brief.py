@@ -60,7 +60,9 @@ class TestFit(unittest.TestCase):
 class TestNeeds(unittest.TestCase):
     def errors(self, verdict, fit, ref="proof"):
         data = brief(fit=fit)
-        data["needs"] = [{"need": "Keg deposit", "verdict": verdict, "ref": ref}]
+        data["needs"] = [{"id": "n1", "need": "Keg deposit", "verdict": verdict, "ref": ref}]
+        flag = {"dev": "red", "maybe_dev": "orange", "light_code": "orange"}.get(verdict, "green")
+        data["apps"] = [{"title": "Kegs", "flag": flag, "needs": ["n1"], "points": ["Check: numbered?"]}]
         return " ".join(build_brief.check(data)[0])
 
     def test_confirmed_development_makes_the_pack_red(self):
@@ -78,6 +80,41 @@ class TestNeeds(unittest.TestCase):
         errors, warnings = build_brief.check(brief())
         self.assertEqual(errors, [])
         self.assertIn("needs", " ".join(warnings))
+
+
+class TestLinks(unittest.TestCase):
+    def data(self, verdict, flag, linked=True, fit="green"):
+        data = brief(fit=fit)
+        data["needs"] = [{"id": "n1", "need": "Kegs", "verdict": verdict, "ref": "proof"}]
+        data["apps"] = [{"title": "Kegs", "flag": flag, "needs": ["n1"] if linked else [], "points": ["Check: x?"]}]
+        return data
+
+    def errors(self, *args, **kwargs):
+        return " ".join(build_brief.check(self.data(*args, **kwargs))[0])
+
+    def test_flag_must_match_the_verdict(self):
+        self.assertIn("does not match", self.errors("dev", "green", fit="red"))
+        self.assertIn("does not match", self.errors("maybe_dev", "green"))
+        self.assertIn("does not match", self.errors("light_code", "green"))
+        self.assertIn("red block", self.errors("standard", "red"))
+        self.assertEqual(self.errors("standard", "orange"), "")
+
+    def test_need_beyond_studio_must_be_in_a_block(self):
+        self.assertIn("in no app block", self.errors("maybe_dev", "orange", linked=False))
+        self.assertEqual(self.errors("standard", "green", linked=False), "")
+
+    def test_verdict_is_printed(self):
+        self.assertIn("Possible development", build_brief.render(self.data("maybe_dev", "orange"), "demo"))
+        self.assertIn("Standard, to frame", build_brief.render(self.data("standard", "orange"), "demo"))
+
+    def test_suggestion_is_green_and_last(self):
+        data = self.data("standard", "green")
+        data["apps"].insert(0, {"title": "Barcode", "flag": "green", "suggestion": True, "points": ["Goes with stock"]})
+        self.assertEqual(build_brief.check(data)[0], [])
+        page = build_brief.render(data, "demo")
+        self.assertLess(page.index("Kegs"), page.index("Barcode"))
+        data["apps"][0]["flag"] = "orange"
+        self.assertIn("always green", " ".join(build_brief.check(data)[0]))
 
 
 if __name__ == "__main__":

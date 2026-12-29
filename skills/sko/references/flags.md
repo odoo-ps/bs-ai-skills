@@ -6,18 +6,24 @@ The brief prints what can go wrong; plain standard is grouped in one green line 
 ## 0. One verdict per need
 
 So that two runs on the same qualification agree, go through **every** need of section 3 (and the flows of section 2
-that need Odoo), in the order of the text, and write one line each in `.sko.json` → `needs`:
+that need Odoo), in the order of the text, and write one line each in `.sko.json` → `needs`. Take the **first** level
+that covers the need as it is written (same levels as the `presales` skill):
 
 | `verdict` | Meaning | Flag in the brief |
 |---|---|---|
 | `standard` | A feature or a setting covers the need as it is written | 🟢 (🟠 if it is a choice hard to undo) |
-| `studio` | Fields, views, or a simple automation are enough | 🟢 (🟠 if the content is not defined, or no Custom plan) |
-| `maybe_dev` | Standard or Studio is enough under one reading of the need, not under the other | 🟠, the point gives both readings |
-| `dev` | The need **as it is written** is beyond standard and Studio, and the code shows it | 🔴 |
+| `studio` | A field, a view change, an automation **without code**, a report edit | 🟢 (🟠 if the content is not defined, or no Custom plan) |
+| `light_code` | A Studio computed field, or an automation running a few lines of Python: code the client keeps and must approve | 🟠 |
+| `maybe_dev` | One of the levels above is enough under one reading of the need, not under the other | 🟠, the point gives both readings |
+| `dev` | The need **as it is written** is beyond all of them (logic across several documents, a new workflow, a connector), and the code shows it | 🔴 |
 
 `dev` needs a proof in the code and the client's own words; a doubt or a deduction is `maybe_dev`. `ref` is the
 proof; obvious standard needs no search (`"ref": "standard"`). A run on a client that already has `needs` keeps
 the verdicts, unless a new input or the code contradicts one.
+
+Each need has an `id`; each app block lists the ids it covers. The brief prints the heaviest verdict of the block
+next to its title, so "standard, to decide early" is never mistaken for "possible development". Every need that is
+`light_code`, `maybe_dev` or `dev` must be in a block; the checker refuses a flag that does not match the verdict.
 
 ## 1. The three flags
 
@@ -32,7 +38,7 @@ otherwise from the consultant (it goes in the salesperson questions in run 1).
 
 **App not in the sold scope**: adding an Odoo app is easy, so it is a **suggestion**, never a constraint. When a flow
 the client describes would be covered by such an app (e.g. Barcode with Inventory), write one 🟢 block, last,
-titled `Suggestion — <app>` (several apps: the same block), with what it brings in one line. It has no effect on
+titled `Suggestion — <app>` (several apps: the same block), with `"suggestion": true` and what it brings in one line. It has no effect on
 the colour of the pack and is not a salesperson question. What still counts is the need itself: if the app does not
 cover it either, the need gets its own verdict.
 
@@ -71,8 +77,8 @@ Never `fetch`, `checkout`, `pull` or edit the repositories. Each proof goes in `
 
 - Irreversible after the first moves: stock valuation, lot / serial tracking, multi-company, currency, fiscal
   localisation, units of measure, warehouse structure → orange, "decide at the KO1".
-- Online: no third-party module, no Python; Studio = Custom plan.
+- Online: no custom or third-party module; Studio and light code need the Custom plan.
 - Hardware and providers (payment terminals, carriers, banks, e-invoicing platforms): support depends on the
   provider and the country; an unnamed provider is a salesperson question.
 - Returnable containers, deposits, consignment: rarely native, always check.
-- Anything "automatic" between two apps: usually an automation rule (Studio) or dev.
+- Anything "automatic" between two apps: an automation without code (`studio`), a few lines of Python (`light_code`) or `dev`.
