@@ -76,5 +76,6 @@ Python 3, Chrome (odev provides one) for the PDF and the screenshots. `discovery
 - **No client data**: `clients/` and `tests/*/fixtures/` are ignored by git.
 - A skill stays generic: nothing client-specific in `skills/`.
 - Everything in English; Odoo commit format (`[ADD] sko: …`, `[IMP]`, `[FIX]`).
-- Tests: `python3 -m unittest discover -s tests/<skill>`; sko also has end-to-end cases in `tests/sko/README.md`.
+- Tests: `python3 -m unittest discover -s tests/<skill>` and `-s tests/repo` (every SKILL.md complete) before each
+  push; sko also has end-to-end cases in `tests/sko/README.md`.
   Real datasets stay local.
