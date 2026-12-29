@@ -8,7 +8,7 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
 2. Pack line: a colour light and `Pack: comfortable | tight | too short` (FR: `large | tendu | trop court`), no
    hour figure in it; then its 1 to 3 reasons and one sentence of advice (`estimate.md`).
 3. Run 1: **Ask the salesperson** — run 2: **Changed at handover**.
-4. **Points to check, by app**: red first, then orange, then one or two green lines.
+4. **Points to check, by app**: red first, then orange, then the green lines, the `Suggestion — <app>` block last.
 
 ## Writing rules
 
@@ -21,9 +21,8 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
   exists".
 - Block title = apps + topic: `Inventory · POS — keg deposit`. Add `(P1)` when it is the client's first priority.
 - Salesperson questions are the ones only the salesperson can answer: what was shown or promised in the demo,
-  an app the described flows need but that was not sold, hours top-up, database URL / version, a deadline
-  without a date, who decides. Bold the topic. Never personal
-  judgements on people.
+  what was promised as automatic, hours top-up, database URL / version, a deadline without a date,
+  who decides. Bold the topic. Never personal judgements on people.
 - Zero invention: every point rests on the qualif, the notes or the code. A deduction is written as a question.
 - A date without a year is a question, never a red point on its own.
 - Language: English by default; French (`"language": "fr"`) when the qualification or the notes are in French, or
@@ -47,9 +46,11 @@ The working file of the client folder; the next run reads it instead of redoing 
            "note": "Raise a top-up with the salesperson before the KO1."},
   "salesperson": ["**Keg deposit** was shown in the demo but does not exist in Odoo. What exactly was promised?"],
   "handover": [],
+  "needs": [{"need": "Track deposits on kegs", "verdict": "dev", "ref": "no 'deposit|returnable|consign' in stock, point_of_sale, sale, product"},
+            {"need": "Quotes from the product catalogue", "verdict": "standard", "ref": "standard"}],
   "apps": [
     {"title": "Inventory · POS — keg deposit", "flag": "red",
-     "points": ["Not in Odoo → workaround to design, can tip into dev if they want it fully automatic",
+     "points": ["Not in Odoo, and Studio cannot do it: development, or a manual workaround to design",
                 "Check: kegs numbered? deposit amount? is a manual deposit line OK for go-live?"]}
   ],
   "facts": ["scope: Sales, POS, Inventory, Manufacturing, Purchase, eCommerce, Invoicing (qualif)"],
@@ -57,13 +58,15 @@ The working file of the client folder; the next run reads it instead of redoing 
 }
 ```
 
+`needs`: every need with its verdict (`flags.md`, section 0): `standard`, `studio`, `maybe_dev` or `dev`.
 `facts`: the few facts the next run needs (scope, pack, deadline, contacts' roles, source in brackets). `proofs`:
-one entry per code check. Neither is printed.
+one entry per code check. None of them is printed.
 
 ## Run 2
 
 Read `.sko.json` and the notes. Notes win over the qualification. Then:
 - `run` → 2; `salesperson` → emptied: each answer either closes a point or moves into its app block;
 - `handover`: what the notes changed or added (max 6, one line each: "Keg deposit: manual line accepted for go-live");
+- `needs`: keep the verdicts, change only those the notes or the code contradict, add the new needs;
 - update flags, points and the colour with its reasons; check in the code only what is new. A `.sko.json`
   from before the colours still has `estimate` / `spread`: replace them with `fit` and `why`.

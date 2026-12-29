@@ -10,7 +10,7 @@ description:
     notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
     'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.1"
+    version: "2.2"
 ---
 
 # /sko — one-page brief before the handover and the KO1
@@ -31,8 +31,8 @@ never ask the consultant which one:
   notes. Several or none match → ask which client, in one line, listing the folders found.
 - a qualification for a client that already has a `.sko.json` → say so and ask: update it, or start over.
 
-Speed first: check in the code **only** what looks non-standard or borderline. Plain standard is not checked and
-not written.
+What matters most: is each need **standard**, **Studio**, or a **development** Studio cannot replace? Speed first:
+check in the code **only** what is not obviously standard.
 
 ## Resources: load each one only at its step
 
@@ -76,12 +76,13 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 2. **Version.** `python3 <skill>/scripts/odoo_source.py resolve --platform <online|sh|onpremise> [--version <v>]`.
    Community source missing → stop and say so. A guessed version stays "assumed" in the brief.
 3. **Spot the points** (`flags.md`, app files). Read the qualification (PDF: Read tool or `pdftotext -layout`)
-   once. List the candidates, check each one in the code with targeted searches, keep only what is 🔴 or 🟠.
+   once. Give **every** need its verdict (standard, Studio, maybe dev, dev), with targeted searches in the code
+   where it is not obvious. An app not in the sold scope is a suggestion, never a constraint.
    Run 2: read `.sko.json` and the notes; check only what is new.
-4. **Fit with the pack** (`estimate.md`): a colour (green, orange, red) and 1 to 3 reasons. No hour estimate,
-   anywhere: not in the brief, not in the chat.
+4. **Fit with the pack** (`estimate.md`): a colour given by its rule (green, orange, red) and 1 to 3 reasons.
+   No hour estimate, anywhere: not in the brief, not in the chat.
 5. **Write `.sko.json`** (`brief.md`): salesperson questions (run 1) or handover changes (run 2), app blocks,
-   facts and proofs.
+   needs, facts and proofs.
 6. **Render**: `python3 <skill>/scripts/build_brief.py <client folder>`. Fix every ERROR, read every WARNING,
    render again. Aim for one page. When it is final, render once more with `--open`: the PDF opens once, never
    after an intermediate render.
@@ -104,5 +105,7 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 
 ## Changelog
 
+- 2.2 — one verdict per need (standard, Studio, maybe dev, dev), kept from one run to the next; the pack colour
+  follows a rule; an app not in the sold scope is a suggestion and no longer weighs on the colour.
 - 2.1 — the pack line is a colour (green, orange, red) with its reasons, never an hour estimate; the PDF
   opens once, at the end (`--open`); French trigger phrases.

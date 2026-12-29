@@ -6,9 +6,12 @@ at a glance whether to act before the KO1.
 
 | `fit` | Meaning | Typical case |
 |---|---|---|
-| `green` | Comfortable (FR: large) | Standard flows, few apps for the pack, no 🔴 point |
-| `orange` | Tight (FR: tendu) | Fits only if nothing goes wrong: many apps for the pack, a heavy 🟠 unknown, imports with cleaning |
-| `red` | Too short (FR: trop court) | A 🔴 point that can tip into development, an app needed but not sold, a scope far larger than the pack |
+| `green` | Comfortable (FR: large) | Neither of the two cases below |
+| `orange` | Tight (FR: tendu) | No confirmed development, but the weight of the scope is around the pack |
+| `red` | Too short (FR: trop court) | At least one need with the verdict `dev`, or a scope far larger than the pack |
+
+Apply the rule in that order: `red`, then `orange`, else `green`. Needs that are only `maybe_dev` do not change the
+colour: they are the 🟠 points, and `why` says how many there are. An app not in the sold scope never changes it.
 
 - `why`: 1 to 3 short reasons, the ones that weigh most ("Website + POS + Manufacturing for a 50 h pack",
   "Keg deposit does not exist in Odoo"). No hour figure, no estimate, not even rounded.
@@ -20,8 +23,8 @@ at a glance whether to act before the KO1.
 
 Use the grid below **in your head only**, as a sense of weight: add the lines of the sold scope, the add-ons the
 qualification triggers, the imports (closed list below), each 🔴 and heavy 🟠 point, plus project management
-(~15 %). Compare the sum with the pack: comfortably under → green; around it → orange; over, or a 🔴 point that
-decides the budget → red. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
+(~15 %). Compare the sum with the pack: under → green; around it → orange; far over → red. Suggested apps are not
+added. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
 
 ## Weight grid (internal aid, never written; small company, standard flows, setup + SPoC training)
 

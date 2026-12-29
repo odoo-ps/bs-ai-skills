@@ -1,29 +1,45 @@
 # Flags: what deserves the consultant's attention, and how to check it in the code
 
-The brief lists only what can go wrong. A need that is plain standard (quotes, invoices, basic stock) is not
-checked and is not written down, beyond a single green line per group of apps.
+The question that matters most: **is each need standard, Studio, or a development that Studio cannot replace?**
+The brief prints what can go wrong; plain standard is grouped in one green line per group of apps.
+
+## 0. One verdict per need
+
+So that two runs on the same qualification agree, go through **every** need of section 3 (and the flows of section 2
+that need Odoo), in the order of the text, and write one line each in `.sko.json` → `needs`:
+
+| `verdict` | Meaning | Flag in the brief |
+|---|---|---|
+| `standard` | A feature or a setting covers the need as it is written | 🟢 (🟠 if it is a choice hard to undo) |
+| `studio` | Fields, views, or a simple automation are enough | 🟢 (🟠 if the content is not defined, or no Custom plan) |
+| `maybe_dev` | Standard or Studio is enough under one reading of the need, not under the other | 🟠, the point gives both readings |
+| `dev` | The need **as it is written** is beyond standard and Studio, and the code shows it | 🔴 |
+
+`dev` needs a proof in the code and the client's own words; a doubt or a deduction is `maybe_dev`. `ref` is the
+proof; obvious standard needs no search (`"ref": "standard"`). A run on a client that already has `needs` keeps
+the verdicts, unless a new input or the code contradicts one.
 
 ## 1. The three flags
 
 | Flag | Meaning | Typical signs |
 |---|---|---|
-| 🔴 `red` — can tip into dev | Odoo does not do it; a workaround exists but the client's wording ("automatic", "always", "per …") goes beyond it | Feature absent from the code; automation across apps; custom document layout; a connector nobody named |
+| 🔴 `red` — development needed | Odoo does not do it, Studio cannot either, and the client's wording ("automatic", "always", "per …") asks for it | Feature absent from the code; logic across apps; a connector to write |
 | 🟠 `orange` — borderline / to frame | Standard or configuration, but only under a condition the client may not meet, or a choice that is hard to undo | Works only if X; irreversible setting; demo shown on another version; heavy unknown in hours; Studio needed without a Custom plan |
 | 🟢 `green` — standard | Nothing to dig | Grouped in one line ("Sales · Purchase — standard, nothing to dig") |
 
 Flag every **demo promise** that is not plain standard: the salesperson must confirm it before the client hears
 otherwise from the consultant (it goes in the salesperson questions in run 1).
 
-**Under-sold scope**: a flow the client describes needs an app that was not sold (e.g. "we invoice at the
-counter" without Point of Sale, "monthly box" without Subscriptions, field work without Field Service). It is a
-red block titled `Not sold — <app>` and always a salesperson question: was it left out on purpose, sold later, or
-missed? It weighs on the colour (`estimate.md`), and the pack note says it would need more hours if added,
-without a figure.
+**App not in the sold scope**: adding an Odoo app is easy, so it is a **suggestion**, never a constraint. When a flow
+the client describes would be covered by such an app (e.g. Barcode with Inventory), write one 🟢 block, last,
+titled `Suggestion — <app>` (several apps: the same block), with what it brings in one line. It has no effect on
+the colour of the pack and is not a salesperson question. What still counts is the need itself: if the app does not
+cover it either, the need gets its own verdict.
 
 ## 2. What to look for in the qualification
 
 Scan section 3 (needs, demo) and section 4 (priorities) first; that is where the risk is. Compare section 2
-(how they work today) and section 3 with the sold scope: every flow needs its app. For each need ask:
+(how they work today) and section 3. For each need ask:
 - Does it cross two apps, or combine two features (e.g. lots + POS, rental + several warehouses)? Two standard
   features may not work together → follow the flow in the code.
 - Does the wording ask for more than the standard ("automatically", "real time", "per customer", "always")?
@@ -34,7 +50,7 @@ Scan section 3 (needs, demo) and section 4 (priorities) first; that is where the
 
 ## 3. Checking in the code (read-only, targeted)
 
-Check only flagged candidates. Stop as soon as the proof is found: 1–3 searches per point.
+Check every need that is not obviously standard. Stop as soon as the proof is found: 1–3 searches per point.
 
 1. Module name: never from memory, names change between versions.
    `python3 <skill>/scripts/odoo_source.py find --branch <b> "<functional name>"`, then

@@ -57,5 +57,28 @@ class TestFit(unittest.TestCase):
         self.assertNotIn("±", page)
 
 
+class TestNeeds(unittest.TestCase):
+    def errors(self, verdict, fit, ref="proof"):
+        data = brief(fit=fit)
+        data["needs"] = [{"need": "Keg deposit", "verdict": verdict, "ref": ref}]
+        return " ".join(build_brief.check(data)[0])
+
+    def test_confirmed_development_makes_the_pack_red(self):
+        self.assertIn("must be red", self.errors("dev", "orange"))
+        self.assertEqual(self.errors("dev", "red"), "")
+
+    def test_possible_development_leaves_the_colour(self):
+        self.assertEqual(self.errors("maybe_dev", "green"), "")
+
+    def test_verdict_known_and_proved(self):
+        self.assertIn("verdict", self.errors("custom", "red"))
+        self.assertIn("no proof", self.errors("studio", "green", ref=""))
+
+    def test_missing_needs_is_only_a_warning(self):
+        errors, warnings = build_brief.check(brief())
+        self.assertEqual(errors, [])
+        self.assertIn("needs", " ".join(warnings))
+
+
 if __name__ == "__main__":
     unittest.main()
