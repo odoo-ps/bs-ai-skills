@@ -26,7 +26,10 @@ qualification triggers, the imports (closed list below), plus project management
 each line. Compare the sum with the pack: under 85 % → green; 85 to 130 % → orange; above → red. The 🔴 and 🟠
 points and the suggested apps are not added. The sum is never written: not in the brief, not in `.sko.json`, not in the chat.
 
-## Weight grid (internal aid, never written; small company, standard flows, setup + SPoC training)
+## Weight grid (small company, standard flows, setup + SPoC training)
+
+In the sko brief it stays internal: never an hour figure there. The kickoff **phasing** does show hours: it
+takes the hours per phase from this grid (`../../kickoff/references/phasing.md`).
 
 | Line | Hours |
 |---|---|

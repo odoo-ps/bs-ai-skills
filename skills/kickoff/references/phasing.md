@@ -23,7 +23,7 @@ phasing sheet of the kick-off deck: open full screen, or insert the PDF in the d
 
 ## Hours and months
 
-- Hours per phase from `../sko/references/estimate.md`, rounded; an order of magnitude, never a quote. Never shrink
+- Hours per phase from the grid of `../sko/references/estimate.md` (the phasing shows hours, the sko brief does not), rounded; an order of magnitude, never a quote. Never shrink
   them to fit the pack: the slide shows the gap ("about 20 h are missing: extend the pack, or postpone phase 4"),
   which the consultant presents to the client.
 - `months`: from the kick-off month to the end of the last phase; `start`/`end` are month positions (0 = first
