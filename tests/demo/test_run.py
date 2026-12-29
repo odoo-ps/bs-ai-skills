@@ -51,6 +51,12 @@ class TestRun(unittest.TestCase):
         seed = (Path(run.HERE) / "seed.py").read_text(encoding="utf-8")
         compile(run.compose("pass", seed), "<seed>", "exec")
 
+    def test_copy_button_is_added_once(self):
+        once = run.with_copy_button("<html><body><p>x</p></body></html>")
+        self.assertIn("application/vnd.odoo.odoo-editor", once)
+        self.assertTrue(once.endswith("</body></html>"))
+        self.assertEqual(run.with_copy_button(once), once)
+
 
 if __name__ == "__main__":
     unittest.main()

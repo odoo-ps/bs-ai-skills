@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from browser import chrome_binary  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+COPY_JS = ASSETS.parent.parent / "sko" / "assets" / "copy.js"      # one copy button for all the skills
 KINDS = {"feature", "estimate", "integration"}
 LEVELS = {
     "standard": ("STANDARD", "ok"), "studio": ("STUDIO", "info"), "light_dev": ("LIGHT DEV", "warn"),
@@ -40,9 +41,8 @@ LEVELS = {
     "questions": ("QUESTIONS FIRST", "warn"),
 }
 LABELS = {
-    "en": {"ticket": "Presales ticket", "answer": "Answer for the ticket", "copy": "Copy answer", "copied": "Copied"},
-    "fr": {"ticket": "Ticket presales", "answer": "Réponse pour le ticket", "copy": "Copier la réponse",
-           "copied": "Copié"},
+    "en": {"ticket": "Presales ticket", "answer": "Answer for the ticket", "copy": "Copy answer"},
+    "fr": {"ticket": "Ticket presales", "answer": "Réponse pour le ticket", "copy": "Copier la réponse"},
 }
 
 
@@ -125,7 +125,7 @@ def page(data, base):
     answer = "".join(block(b, base) for b in data["answer"])
     answer_title = inline(data.get("answer_title") or t["answer"])
     css = (ASSETS / "page.css").read_text()
-    js = (ASSETS / "copy.js").read_text()
+    js = COPY_JS.read_text()
     return f"""<!DOCTYPE html><html lang="{html.escape(lang)}"><head><meta charset="utf-8">
 <title>{html.escape(data['title'])}</title><style>{css}</style></head><body>
 <h1>{inline(data['title'])}</h1>
@@ -133,8 +133,8 @@ def page(data, base):
 <div class="verdict {tone}"><span class="badge">{badge}</span><div>{inline(data['verdict'].get('text', ''))}</div></div>
 {sections}
 <h2>{answer_title}</h2>
-<div class="answer"><button type="button" class="copy" data-copied="{html.escape(t['copied'])}">{html.escape(t['copy'])}</button>
-<div id="answer">{answer}</div></div>
+<div class="answer"><button type="button" class="copy">{html.escape(t['copy'])}</button>
+<div id="answer" data-copy>{answer}</div></div>
 <script>{js}</script>
 </body></html>"""
 

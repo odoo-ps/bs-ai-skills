@@ -22,6 +22,10 @@ JARGON = re.compile(
     r"nomenclature|ordre de fabrication|ordre de travail|poste de travail|liste de prix|règle de réapprovisionnement|"
     r"type d'opération|valorisation|plan comptable|lot tracking|suivi par lot|uom|unit of measure)\b", re.I)
 
+# Asked at every kick-off (references/sections/company.md).
+DOMAIN = re.compile(r"\balias domaine?\b", re.I)
+DOMAIN_QUESTION = {"en": "Alias domain: Odoo or private?", "fr": "Alias domaine : Odoo ou privé ?"}
+
 CSS = """
 #doc .goal { color: #777; font-style: italic; margin-bottom: 6px; }
 #doc .ans { color: #aaa; min-height: 1.5em; }
@@ -32,6 +36,20 @@ def question_keys(data):
     """Stable key of every question, `<section>.<question>` from 1, as the KO1 analysis refers to them."""
     return [f"{s}.{q}" for s, section in enumerate(data.get("sections", []), 1)
             for q, _ in enumerate(section.get("questions", []), 1)]
+
+
+def domain_key(data):
+    """Key of the alias domain question, None when the guide has none (guides from before it was added)."""
+    texts = [q for section in data.get("sections", []) for q in section.get("questions", [])]
+    return next((key for key, q in zip(question_keys(data), texts) if DOMAIN.search(q)), None)
+
+
+def add_domain_question(data):
+    """Put the alias domain question at the end of the first section when it was forgotten; True when added."""
+    if domain_key(data):
+        return False
+    data["sections"][0]["questions"].append(DOMAIN_QUESTION[data["language"]])
+    return True
 
 
 def check(data, report):

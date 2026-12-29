@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Render the one-page SKO brief of a client folder: <client>/.sko.json -> <client>/SKO_<slug>.pdf.
+"""Render the one-page SKO brief of a client folder: <client>/.sko.json -> <client>/SKO_<slug>.html (with the copy
+button) and the same page as SKO_<slug>.pdf.
 
 Checks the brief before rendering (ERROR = fix it, WARNING = read it), then prints the PDF path and its page count.
 
 Usage:
     build_brief.py <client folder> [--html-only] [--open]
 
-The PDF is not opened unless --open is given: the skill opens it once, at the end, when the brief is final. Its
+Nothing is opened unless --open is given: the skill opens the page once, at the end, when the brief is final. Its
 file:// link is printed so a Ctrl+click in the terminal opens it too.
 
 .sko.json (written by the skill, see references/brief.md):
@@ -34,6 +35,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+COPY_JS = Path(__file__).resolve().parent.parent / "assets" / "copy.js"      # shared with the other skills
 
 LABELS = {
     "en": {
@@ -85,9 +88,8 @@ h1 small { font-size: 10pt; font-weight: 600; color: #fff; background: #714b67; 
 .pack { margin: 12px 0 4px; padding: 8px 11px; border-radius: 6px; border: 1px solid; }
 .pack.green { background: #effaf3; border-color: #9fd6b3; } .pack.orange { background: #fff6e8; border-color: #f0c07a; }
 .pack.red { background: #fdf1f1; border-color: #e6a3a3; }
-.pack b { font-size: 12pt; } .pack .light { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
-  margin-right: 7px; vertical-align: -1px; }
-.pack.green .light { background: #2a9d55; } .pack.orange .light { background: #e8930c; } .pack.red .light { background: #d33; }
+.pack b { font-size: 12pt; } .light, .dot { font-style: normal; margin-right: 5px; }
+.pack.green .light { color: #2a9d55; } .pack.orange .light { color: #e8930c; } .pack.red .light { color: #d33; }
 .pack ul { margin: 3px 0 0; padding-left: 18px; font-size: 9.3pt; color: #333; }
 .pack span { color: #555; font-size: 9pt; display: block; margin-top: 2px; }
 h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .05em; color: #714b67; margin: 16px 0 6px; }
@@ -96,12 +98,13 @@ ol { margin: 0; padding-left: 18px; } ol li { margin: 3px 0; }
 .app.red { border-color: #d33; } .app.orange { border-color: #e8930c; } .app.green { border-color: #2a9d55; }
 .app h3 { font-size: 10.8pt; margin: 0; }
 .tag { float: right; font-size: 8.5pt; font-weight: 600; color: #555; }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-.red .dot { background: #d33; } .orange .dot { background: #e8930c; } .green .dot { background: #2a9d55; }
+.red .dot { color: #d33; } .orange .dot { color: #e8930c; } .green .dot { color: #2a9d55; }
 .app ul { margin: 2px 0 0; padding-left: 16px; } .app li { margin: 1px 0; }
 .legend { color: #777; font-size: 8.5pt; margin-top: 2px; }
 .legend i { font-style: normal; } .legend .r { color: #d33; } .legend .o { color: #e8930c; } .legend .g { color: #2a9d55; }
 .foot { color: #999; font-size: 7.5pt; margin-top: 12px; }
+@media screen { body { background: #f4f4f6; } #doc { max-width: 820px; margin: 20px auto 50px; padding: 26px 34px;
+  background: #fff; border-radius: 8px; } }
 """
 
 FLAG_ORDER = {"red": 0, "orange": 1, "green": 2}
@@ -206,11 +209,11 @@ def check(data):
     if data["run"] == 1 and not data.get("salesperson"):
         errors.append("run 1 needs 'salesperson' questions")
     if top and len(top) > 6:
-        warnings.append(f"{len(top)} items at the top: keep the 6 that matter")
+        warnings.append(f"{len(top)} items at the top: fine for a very big project, else keep the 6 that matter")
     if not data["apps"]:
         errors.append("no app block")
     if len(data["apps"]) > 8:
-        warnings.append(f"{len(data['apps'])} app blocks: merge or drop the quiet ones")
+        warnings.append(f"{len(data['apps'])} app blocks: fine for a very big project, else merge or drop the quiet ones")
     texts = list(top or []) + [pack.get("note", "")] + list(why)
     for app in data["apps"]:
         if app.get("flag") not in FLAG_ORDER:
@@ -219,7 +222,7 @@ def check(data):
         if not points:
             errors.append(f"{app.get('title')}: no point")
         if len(points) > 3:
-            warnings.append(f"{app.get('title')}: {len(points)} points, keep 3 at most")
+            warnings.append(f"{app.get('title')}: {len(points)} points: keep more than 3 only if each is concrete")
         if app.get("flag") in ("red", "orange") and not any(p.lower().startswith(("check", "vérifier")) for p in points):
             warnings.append(f"{app.get('title')}: no 'Check:' point telling the consultant what to dig")
         texts += [app.get("title", "")] + points
@@ -244,7 +247,7 @@ def render(data, slug):
     sub = " · ".join(x for x in (data.get("activity"), data["platform"], f"Odoo {version}",
                                  lab["run1"] if data["run"] == 1 else lab["run2"]) if x)
     out = [f"<h1><small>SKO</small>{html.escape(data['client'])}</h1>", f"<div class=\"sub\">{html.escape(sub)}</div>",
-           f"<div class=\"pack {v}\"><b><i class=\"light\"></i>"
+           f"<div class=\"pack {v}\"><b><i class=\"light\">●</i>"
            + html.escape(lab["pack"].format(verdict=lab["verdicts"][v])) + "</b>"   # no hour figure in the title
            + ("<ul>" + "".join(f"<li>{rich(w)}</li>" for w in pack.get("why") or []) + "</ul>" if pack.get("why") else "")
            + (f"<span>{rich(pack['note'])}</span>" if pack.get("note") else "") + "</div>"]
@@ -256,16 +259,16 @@ def render(data, slug):
         level, tag = block_verdict(app, data.get("needs") or []), ""
         if level:
             framed = app["flag"] == "orange" and level in ("standard", "studio")
-            tag = f"<span class=\"tag\">{lab['tags'][level]}{', ' + lab['to_frame'] if framed else ''}</span>"
-        out.append(f"<div class=\"app {app['flag']}\"><h3>{tag}<span class=\"dot\"></span>{rich(app['title'])}</h3><ul>"
+            tag = f" <span class=\"tag\">{lab['tags'][level]}{', ' + lab['to_frame'] if framed else ''}</span>"
+        out.append(f"<div class=\"app {app['flag']}\"><h3><span class=\"dot\">●</span>{rich(app['title'])}{tag}</h3><ul>"
                    + "".join(f"<li>{rich(p)}</li>" for p in app["points"]) + "</ul></div>")
     r, o, g = lab["legend"].split(" · ")
     out.append(f"<div class=\"legend\"><i class=\"r\">●</i> {r} &nbsp; <i class=\"o\">●</i> {o} &nbsp; "
                f"<i class=\"g\">●</i> {g}</div>")
     out.append(f"<div class=\"foot\">{html.escape(lab['foot'].format(version=data['version']))}</div>")
     return (f"<!doctype html>\n<html lang=\"{data.get('language', 'en')}\"><head><meta charset=\"utf-8\">"
-            f"<title>SKO — {html.escape(data['client'])}</title><style>{CSS}</style></head><body>"
-            + "\n".join(out) + "</body></html>\n")
+            f"<title>SKO — {html.escape(data['client'])}</title><style>{CSS}</style></head><body><div id=\"doc\" data-copy>"
+            + "\n".join(out) + f"</div><script>{COPY_JS.read_text(encoding='utf-8')}</script></body></html>\n")
 
 
 def chrome_binary():
@@ -291,13 +294,13 @@ def export_pdf(source, target):
     return None
 
 
-def open_viewer(pdf):
-    """Open the PDF in the desktop's default viewer, detached; silent when no desktop is reachable."""
+def open_viewer(path):
+    """Open the page in the desktop's default application, detached; silent when no desktop is reachable."""
     opener = shutil.which("xdg-open") or shutil.which("open")
     if not opener or not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY") or sys.platform == "darwin"):
         return
     try:
-        subprocess.Popen([opener, str(pdf)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)
     except OSError:
         pass
@@ -316,7 +319,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("client_dir", type=Path)
     parser.add_argument("--html-only", action="store_true", help="skip the PDF export")
-    parser.add_argument("--open", action="store_true", help="open the PDF once it is final (default: do not open)")
+    parser.add_argument("--open", action="store_true", help="open the page once it is final (default: do not open)")
     parser.add_argument("--no-open", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old calls
     args = parser.parse_args()
     source = args.client_dir / ".sko.json"
@@ -334,7 +337,8 @@ def main():
             print(f"ERROR: {e}")
         sys.exit(1)
     slug = args.client_dir.resolve().name
-    page = args.client_dir / ".sko.html"
+    page = args.client_dir / f"SKO_{slug}.html"
+    (args.client_dir / ".sko.html").unlink(missing_ok=True)      # its name before the copy button
     page.write_text(render(data, slug), encoding="utf-8")
     if args.html_only:
         print(f"written: {page}")
@@ -343,12 +347,13 @@ def main():
     if not pdf:
         sys.exit(f"ERROR: no Chrome found to export the PDF (set SKO_CHROME); HTML left in {page}")
     pages = page_count(pdf)
+    print(f"written: {page}")
     print(f"written: {pdf} ({pages} page{'s' if pages > 1 else ''})")
-    print(f"open: {pdf.resolve().as_uri()}")
+    print(f"open: {page.resolve().as_uri()}")
     if args.open:
-        open_viewer(pdf)
+        open_viewer(page)
     if pages > 1:
-        print("WARNING: more than one page: cut the quiet points")
+        print(f"WARNING: {pages} pages: fine for a very big project if every line is concrete, else cut the quiet points")
 
 
 if __name__ == "__main__":

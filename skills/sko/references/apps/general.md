@@ -13,5 +13,3 @@
 - One or several companies, countries, currencies (multi-company is hard to add later)
 - Database already created? URL and version (every check depends on it)
 - Go-live date and why that date
-- Email, on almost every project: which addresses they use today with customers and suppliers, and who manages them.
-  Ask only to know: never offer the choice between the Odoo address and their own domain, it creates the request

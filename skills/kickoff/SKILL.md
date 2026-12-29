@@ -9,7 +9,7 @@ description:
     KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing. Also in
     French: 'prépare le kick-off', 'les questions du KO1', 'voici les notes du KO1', 'fais le phasing'."
 metadata:
-    version: "2.2"
+    version: "2.3"
 ---
 
 # /kickoff — from the question guide to the phasing
@@ -72,6 +72,8 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 
 ## Changelog
 
+- 2.3 — the alias domain question is always in the guide, and recalled after the KO1 when it has no answer; the copy button keeps the colours and
+  sizes once pasted in Odoo (script shared with `sko`).
 - 2.2 — an app not in the quote is a suggestion, never a blocking point.
 - 2.1 — the guide starts with the questions still to ask; what is already known moves to the bottom;
   documents open once, at the end (`--open`); French trigger phrases.

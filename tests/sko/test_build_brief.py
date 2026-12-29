@@ -57,6 +57,12 @@ class TestFit(unittest.TestCase):
         self.assertNotIn("±", page)
 
 
+    def test_page_has_the_copy_button(self):
+        page = build_brief.render(brief(), "demo")
+        self.assertIn("data-copy", page)
+        self.assertIn("application/vnd.odoo.odoo-editor", page)
+
+
 class TestNeeds(unittest.TestCase):
     def errors(self, verdict, fit, ref="proof"):
         data = brief(fit=fit)

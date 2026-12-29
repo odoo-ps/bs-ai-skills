@@ -26,11 +26,12 @@ One folder per ticket: `<workspace>/clients/presales-<slug>/` with `answer.json`
 - The salesperson reads it in 20 seconds: verdict first, then the steps. Short sentences, Odoo menu names as in
   the screens, no code paths in the answer.
 - No recap of the ticket, no "great question", no conclusion paragraph.
-- Steps are `steps` blocks (numbered paragraphs): the Odoo editor drops list numbering on paste. Continue a
+- Steps are `steps` blocks (numbered paragraphs): safe in every editor. Continue a
   numbering after an image with `"start": n`.
 - Images: JPEG from `shoot.py`, embedded in the page; 4 to 6 per answer at most.
 - Language: English by default, French if the ticket is in French or the consultant asks (`"lang": "fr"`).
 
 ## Checked (23/12/2026)
 Copy answer → paste in the ticket description → save → reload: text and images kept, on a saas-19.4 test
-database and on a real presales ticket. Styles and list numbering are dropped on paste (hence `steps`).
+database and on a real presales ticket. 29/12/2026: styles, tables and list numbering kept too, on a saas-20.1 test
+database (Chrome on both sides: the look travels in Odoo's own clipboard format).

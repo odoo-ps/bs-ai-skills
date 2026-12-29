@@ -15,8 +15,8 @@ Usage:
     run.py dump    <db> <zip>                          save database + filestore as a zip (`restore` loads it)
     run.py restore <client folder> [--force]           bring the project's database back in this session: the
                                                        latest phase dump, else rebuilt by replaying the phases
-    run.py pdf     <html> [--open]                     HTML sheet -> PDF next to it (headless Chrome); --open opens it
-                                                       (only once, when it is final)
+    run.py pdf     <html> [--open]                     adds the copy button to the HTML sheet, then prints it as a PDF
+                                                       next to it; --open opens the page (only once, when final)
 
 The database lives in the session's PostgreSQL: the dumps and the phase scripts kept in `<client folder>/.demo/`
 (`project.json`, `phase<N>.py`) are what bring it back in a later session. Only local databases prefixed `qs_`
@@ -40,6 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ODEV = Path(os.environ.get("ODEV_HOME", "~/odev")).expanduser()
 FILESTORE = Path(os.environ.get("ODOO_FILESTORE", "~/.local/share/Odoo/filestore")).expanduser()
+COPY_JS = HERE.parent.parent / "sko" / "assets" / "copy.js"      # one copy button for all the skills
 LANGUAGE = os.environ.get("DEMO_LANGUAGE", "fr_BE")
 
 
@@ -285,8 +286,19 @@ def chrome():
     return found[-1] if found else None
 
 
+def with_copy_button(page):
+    """The sheet with the up-to-date copy script at its end (replaced, never added twice)."""
+    start, end = "<!-- copy button -->", "<!-- /copy button -->"
+    if start in page and end in page:
+        page = page[:page.index(start)] + page[page.index(end) + len(end):]
+    block = f"{start}<script>{COPY_JS.read_text(encoding='utf-8')}</script>{end}"
+    head, tag, tail = page.rpartition("</body>")
+    return head + block + tag + tail if tag else page + block
+
+
 def pdf(html, open_file=False):
     source = Path(html).resolve()
+    source.write_text(with_copy_button(source.read_text(encoding="utf-8")), encoding="utf-8")
     target = source.with_suffix(".pdf")
     binary = chrome()
     if not binary:
@@ -299,9 +311,9 @@ def pdf(html, open_file=False):
     if not target.exists():
         fail("PDF not produced")
     print(f"written: {target}")
-    print(f"open: {target.as_uri()}")
+    print(f"open: {source.as_uri()}")
     if open_file:
-        open_url(str(target))
+        open_url(str(source))
 
 
 def main():

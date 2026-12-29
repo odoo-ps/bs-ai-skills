@@ -5,7 +5,7 @@ when no blocking point is left (`ready`).
 """
 
 from common import LANGUAGES, copy_page, esc, rich
-from guide import question_keys
+from guide import DOMAIN_QUESTION, domain_key, question_keys
 
 FILE = ".ko1.json"
 STATUSES = ("answered", "missing", "skipped")
@@ -37,6 +37,15 @@ def coverage(analysis, guide):
     answers = analysis.get("answers", {})
     keys = question_keys(guide)
     return sum(answers.get(k) in ("answered", "skipped") for k in keys), len(keys)
+
+
+def domain_reminder(analysis, guide):
+    """The alias domain question as a missing point while it has no answer; a reminder, never blocking."""
+    key = domain_key(guide)
+    if key and analysis.get("answers", {}).get(key) in ("answered", "skipped"):
+        return []
+    listed = any(key and item.get("q") == key for group in ("blocking", "missing") for item in analysis.get(group, []))
+    return [] if listed else [{"text": DOMAIN_QUESTION[analysis["language"]]}]
 
 
 def ready(analysis):
@@ -107,8 +116,9 @@ def render(analysis, guide):
            f"<p class=\"status {state}\"><b>{status}</b><br>{advice}</p>"]
     if blocking:
         out.append(f"<h2 class=\"blocking\">{lab['blocking']}</h2>{_items(blocking)}")
-    if analysis.get("missing"):
-        out.append(f"<h2 class=\"missing\">{lab['missing']}</h2>{_items(analysis['missing'])}")
+    missing = analysis.get("missing", []) + domain_reminder(analysis, guide)
+    if missing:
+        out.append(f"<h2 class=\"missing\">{lab['missing']}</h2>{_items(missing)}")
     if analysis.get("touchy"):
         out.append(f"<h2>{lab['touchy']}</h2>" + _bullets(analysis["touchy"]))
     if analysis.get("documents"):

@@ -12,6 +12,7 @@ reachable. Formats: references/page.md, references/analysis.md, references/phasi
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def run_guide(folder, report):
     if not report.show():
         return []
     target = Path(folder) / f"KICKOFF_{slug(folder)}.html"
+    if guide.add_domain_question(data):
+        (Path(folder) / guide.FILE).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("added: the alias domain question, forgotten in the guide")
     write(target, guide.render(data))
     print(f"{len(data['sections'])} sections, {len(guide.question_keys(data))} questions")
     return [target]

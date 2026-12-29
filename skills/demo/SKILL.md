@@ -8,7 +8,7 @@ description:
     the phasing of /kickoff is final. Also in French: 'fais la démo', 'monte la démo', 'prépare la base de test',
     'configure la phase 1', 'prépare la config'."
 metadata:
-    version: "1.2"
+    version: "1.3"
 ---
 
 # /demo — a ready test database per phase
@@ -75,6 +75,8 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 ## Changelog
 
+- 1.3 — `run.py pdf` adds a copy button to the HTML sheet, which keeps its look once pasted in Odoo; `--open` opens
+  that page.
 - 1.2 — nothing opens before the end (`--open` on `pdf` and `serve`); `serve` takes the first free port
   from 8069 (another session may hold it); French trigger phrases.
 - 1.1 — decision cards before building (standard → Studio → development, effort, lines of code, plan, upkeep);

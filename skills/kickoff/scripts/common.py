@@ -64,44 +64,17 @@ def norm(text):
     return re.sub(r"[^\w]+", " ", str(text).lower()).strip()
 
 
-COPY_LABELS = {
-    "en": ("Copy for the task", "✓ Copied — paste it in the task (Ctrl+V)",
-           "Select all (Ctrl+A) and copy (Ctrl+C)"),
-    "fr": ("Copy for the task", "✓ Copié — collez-le dans la tâche (Ctrl+V)",
-           "Tout sélectionner (Ctrl+A) puis copier (Ctrl+C)"),
-}
-
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
-_COPY_JS = """
-function done(ok) { document.getElementById("ok").textContent = ok ? %(copied)s : %(manual)s; }
-function copyBySelection(node) {
-  var range = document.createRange(), sel = window.getSelection();
-  range.selectNodeContents(node); sel.removeAllRanges(); sel.addRange(range);
-  var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
-  sel.removeAllRanges(); return ok;
-}
-function copyDoc() {
-  var node = document.getElementById("doc");
-  if (navigator.clipboard && window.ClipboardItem) {
-    var item = new ClipboardItem({"text/html": new Blob([node.innerHTML], {type: "text/html"}),
-                                  "text/plain": new Blob([node.innerText], {type: "text/plain"})});
-    navigator.clipboard.write([item]).then(function () { done(true); }, function () { done(copyBySelection(node)); });
-  } else { done(copyBySelection(node)); }
-}
-"""
+COPY_JS = ASSETS.parent.parent / "sko" / "assets" / "copy.js"      # one copy button for all the skills
 
 
 def copy_page(language, title, body, extra_css=""):
-    """A page whose top bar copies the whole document (formatting kept) for an Odoo task."""
-    button, copied, manual = COPY_LABELS[language]
-    js = _COPY_JS % {"copied": json.dumps(copied), "manual": json.dumps(manual)}
+    """A page whose top bar copies the whole document, look included, for an Odoo task."""
     css = (ASSETS / "page.css").read_text(encoding="utf-8")
     return (f"<!doctype html>\n<html lang=\"{language}\"><head><meta charset=\"utf-8\"><title>{esc(title)}</title>"
-            f"<style>{css}{extra_css}</style></head><body>"
-            f"<div class=\"bar\"><b>{esc(title)}</b><div><span id=\"ok\"></span>"
-            f"<button onclick=\"copyDoc()\">{button}</button></div></div>"
-            f"<div id=\"doc\">{body}</div><script>{js}</script></body></html>\n")
+            f"<style>{css}{extra_css}</style></head><body><div id=\"doc\" data-copy>{body}</div>"
+            f"<script>{COPY_JS.read_text(encoding='utf-8')}</script></body></html>\n")
 
 
 def write(path, content):

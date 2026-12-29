@@ -26,11 +26,13 @@
   .note { background: #fff8ec; border: 1px solid #f0c07a; border-radius: 6px; padding: 6px 10px; font-size: 9.2pt; margin: 8px 0; page-break-inside: avoid; }
   .ok { background: #effaf3; border: 1px solid #9fd6b3; border-radius: 6px; padding: 6px 10px; font-size: 9.2pt; margin: 8px 0; }
   .pb { page-break-before: always; }
+  @media screen { body { background: #f4f4f6; } #doc { max-width: 880px; margin: 20px auto 50px; padding: 26px 34px; background: #fff; border-radius: 8px; } }
 </style>
 </head>
 <body>
 <!-- Fill every {{…}}; keep the classes: .scenario for a test, .see for "You see", .menu for a menu path,
      .note for what to confirm, .ok for "built for the next phases", h2.setup + .pb to start part 2 on a new page. -->
+<div id="doc" data-copy>
 <h1>{{Phase N — title}}</h1>
 <div class="sub">{{client}} · test database Odoo {{version}} · fictitious data</div>
 <div class="access">
@@ -53,5 +55,6 @@
 <div class="ok"><b>{{Built for the next phases}}:</b> {{…}}</div>
 <h3>{{Fictitious data}}</h3>
 <p>{{…}}</p>
+</div>
 </body>
 </html>

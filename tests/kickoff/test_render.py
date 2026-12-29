@@ -13,7 +13,7 @@ from common import Report  # noqa: E402
 
 GUIDE = {"client": "Test client", "language": "en", "sections": [
     {"title": "The company", "goal": "understand them", "questions": ["Tell us about the company?", "Who decides?"]},
-    {"title": "Selling", "goal": "follow a sale", "questions": ["Walk me through a sale.", "Same price for everyone?"]},
+    {"title": "Selling", "goal": "follow a sale", "questions": ["Walk me through a sale.", "Alias domain: Odoo or private?"]},
 ]}
 
 
@@ -53,6 +53,22 @@ class TestGuide(unittest.TestCase):
         self.assertIn("asked twice", errors)
         self.assertIn("bill of materials", errors)
 
+
+    def test_domain_question_is_added_when_forgotten_never_blocking(self):
+        data = {**GUIDE, "sections": [{**GUIDE["sections"][0], "questions": ["Who decides?"]}]}
+        self.assertEqual(checked(guide.check, data).errors, [])
+        self.assertTrue(guide.add_domain_question(data))
+        self.assertEqual(data["sections"][0]["questions"][-1], "Alias domain: Odoo or private?")
+        self.assertFalse(guide.add_domain_question(data))
+
+    def test_domain_question_is_recalled_without_an_answer(self):
+        key = guide.domain_key(GUIDE)
+        self.assertEqual(analysis.domain_reminder(ko1(), GUIDE), [])
+        forgotten = ko1(answers={**ko1()["answers"], key: "missing"})
+        self.assertIn("Alias domain", analysis.render(forgotten, GUIDE))
+        self.assertTrue(analysis.ready(forgotten))
+        listed = {**forgotten, "missing": [{"q": key, "text": "Domain to confirm", "who": "SPoC"}]}
+        self.assertEqual(analysis.domain_reminder(listed, GUIDE), [])
 
     def test_everyday_french_words_are_not_jargon(self):
         ok = {**GUIDE, "sections": GUIDE["sections"] + [

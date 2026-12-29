@@ -1,8 +1,8 @@
 # The page: `.kickoff.json` and its rules
 
 `render.py guide` renders `<client folder>/.kickoff.json` into `KICKOFF_<slug>.html`: large section titles, each
-question in bold with an empty `→` line below for the answer, a Planning block at the end, and a **Copy for the
-task** button that copies the whole guide (formatting kept) for the "Kick off 1" task. The page opens once, when it is final (`render.py ... --open`).
+question in bold with an empty `→` line below for the answer, a Planning block at the end, and a **Copy
+document** button that copies the whole guide (colours and sizes kept) for the "Kick off 1" task. The page opens once, when it is final (`render.py ... --open`).
 
 ```json
 {
@@ -32,4 +32,6 @@ task** button that copies the whole guide (formatting kept) for the "Kick off 1"
 - ERROR: a missing key, an empty section, a section without a goal, the same question twice.
 - ERROR: Odoo vocabulary in a question (bill of materials, manufacturing order, pricelist, reordering rule,
   operation type, valuation, journal, module, Studio…): say it as the client would.
+- Not refused: a guide without "Alias domain: Odoo or private?"; the renderer adds it to the first section and to
+  `.kickoff.json`. Without an answer after the KO1, the analysis recalls it under "Missing, not blocking".
 - WARNING: a question over 160 characters; two questions that look alike.

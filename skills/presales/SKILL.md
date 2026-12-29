@@ -9,7 +9,7 @@ description:
     a pasted presales ticket, or any salesperson's 'is it possible in Odoo' question. Also in French: 'ticket presales',
     'réponds au commercial', 'est-ce possible dans Odoo', 'combien de temps pour ce pack'."
 metadata:
-    version: "1.1"
+    version: "1.2"
 ---
 
 # /presales — answer a presales ticket
@@ -68,4 +68,5 @@ Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py
 
 ## Changelog
 
+- 1.2 — "Copy answer" keeps the colours, sizes and tables once pasted in Odoo (script shared with `sko`).
 - 1.1 — the page opens once, when final; French trigger phrases.

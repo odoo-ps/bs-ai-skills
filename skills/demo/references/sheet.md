@@ -1,6 +1,7 @@
 # The PDF: test, then set-up
 
-One document, `<client folder>/CONFIG_P<N>_<slug>.pdf`, built from `assets/sheet.html` with `run.py pdf`. Short and
+One document, `<client folder>/CONFIG_P<N>_<slug>.pdf`, built from `assets/sheet.html` with `run.py pdf`, which also adds a
+copy button to the HTML sheet next to it. Short and
 direct: the consultant tests with it, then redoes the set-up with it.
 
 ## Header

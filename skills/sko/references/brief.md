@@ -1,6 +1,6 @@
-# The brief: one page, read in one glance
+# The brief: one page, more for a very big project
 
-The consultant reads it in two minutes and knows where to dig. Everything else stays out.
+The consultant reads it quickly and knows where to dig. Everything else stays out.
 
 ## Layout (fixed, rendered by `build_brief.py`)
 
@@ -16,7 +16,12 @@ The consultant reads it in two minutes and knows where to dig. Everything else s
 
 - **No technique.** No code path, model, field, method, module name or version comparison in the brief. The
   checker rejects them. Proofs go in `.sko.json` → `proofs`.
-- **Short.** At most 6 salesperson questions, 8 app blocks, 3 points per block, one line per point.
+- **Short.** One page for a usual project: about 6 salesperson questions, 8 app blocks, 3 points per block, one line
+  per point. A very big project (many apps, companies or sites, several developments) may take several pages: never
+  drop or merge a real point to save space.
+- **Concrete, whatever the length.** Each line names a need, a risk or a question of this client that changes what the
+  consultant does. No generic advice, no repetition, no standard feature described: if removing a line loses
+  nothing, remove it. The most important blocks stay on page 1.
 - **Each red or orange block has a `Check:` point**: what the consultant must dig, written as questions to bring to
   the KO1 ("Check: kegs numbered? deposit amount? manual line OK for go-live?").
 - A point says the **risk**, not the feature: "Works only if every ingredient is tracked by lot", not "Lot tracking

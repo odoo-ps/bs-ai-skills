@@ -10,5 +10,5 @@ Starter questions (adapt to the client, drop what is known, add what the trade n
 - One company, or several (other entities, countries, currencies)?
 - Which tools, files or papers will the software replace? What do you keep alongside?
 - Who can prepare the lists we will load: customers, suppliers, products, stock?
-- How do emails with your customers and suppliers work today: which addresses, and who looks after them?
-  (always ask, only to know: do not mention the choice between the Odoo address and their own domain in the guide)
+- Alias domain: Odoo or private? (FR: Alias domaine : Odoo ou privé ?)
+  (always, written exactly like this; the renderer adds it when it is forgotten)

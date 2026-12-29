@@ -10,13 +10,13 @@ description:
     notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
     'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.3"
+    version: "2.5"
 ---
 
 # /sko — one-page brief before the handover and the KO1
 
-The consultant always meets the salesperson before the client. /sko runs twice and produces **one PDF**,
-`<client folder>/SKO_<slug>.pdf`, read in one glance:
+The consultant always meets the salesperson before the client. /sko runs twice and produces **one page**,
+`<client folder>/SKO_<slug>.html` (its button copies it with its look into an Odoo task) and the same as PDF:
 
 | Run | Input | The brief gives |
 |---|---|---|
@@ -45,7 +45,8 @@ check in the code **only** what is not obviously standard.
 | `references/estimate.md` | step 4 | the colour, its reasons, the weight grid (internal) |
 | `references/brief.md` | step 5 | brief layout, writing rules, `.sko.json` format, run 2 rules |
 | `scripts/odoo_source.py` | step 2 and 3 | target branch; module lookup on a branch (`resolve`, `where`, `find`, `setting`) |
-| `scripts/build_brief.py` | step 6 | checks `.sko.json`, renders the PDF |
+| `scripts/build_brief.py` | step 6 | checks `.sko.json`, renders the page and its PDF |
+| `assets/copy.js` | never (used by the renderers) | the copy button, shared with `kickoff`, `demo` and `presales` |
 
 App files: `general`, `crm`, `sales`, `purchase`, `inventory`, `manufacturing`, `barcode`, `rental`,
 `field_service`, `pos`, `invoicing` (also full accounting), `ecommerce` (also website, portal), `project` (also
@@ -84,9 +85,10 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 5. **Write `.sko.json`** (`brief.md`): salesperson questions (run 1) or handover changes (run 2), app blocks,
    needs, facts and proofs.
 6. **Render**: `python3 <skill>/scripts/build_brief.py <client folder>`. Fix every ERROR, read every WARNING,
-   render again. Aim for one page. When it is final, render once more with `--open`: the PDF opens once, never
+   render again. Aim for one page; a very big project may take several, as long as every line is concrete. When it is
+   final, render once more with `--open`: the page opens once, never
    after an intermediate render.
-7. **Report** in 3 lines: the PDF's `file://` link (the `open:` line the renderer prints), the colour and its
+7. **Report** in 3 lines: the page's `file://` link (the `open:` line the renderer prints), the colour and its
    main reason, the top red point. Run 1: "after the handover, just paste your
    notes here". Run 2: then run the `kickoff` skill on the same folder, without asking.
 
@@ -98,13 +100,15 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
   checkout, pull or edit. Never name a module from memory: `odoo_source.py` first.
 - **Zero invention.** Every point rests on the qualification, the notes or the code; a gap is a question.
 - **Legal rules are not in the code**: the rule is a `Check:` point, never a statement from memory.
-- **Writes**: the client folder only (`.sko.json`, `.sko.html`, `SKO_<slug>.pdf`). Never the skill, never Odoo.
+- **Writes**: the client folder only (`.sko.json`, `SKO_<slug>.html`, `SKO_<slug>.pdf`). Never the skill, never Odoo.
 - **Client data stays local**: never committed, never sent anywhere.
 - **The brief is internal**: it is for the consultant, never sent to the client.
 - **Language**: English by default; French when what the consultant gives is in French (qualification, handover notes) or when they ask for it. (`"language": "fr"`).
 
 ## Changelog
 
+- 2.5 — a very big project may take several pages, as long as every line is concrete.
+- 2.4 — the brief is a page with a copy button that keeps its look once pasted in Odoo, plus the PDF.
 - 2.3 — the limit between Studio, light code and development is the one of `presales`; the verdict is printed on
   each block; fixed thresholds for the pack colour; the checker refuses a flag that does not match its needs.
 - 2.2 — one verdict per need (standard, Studio, maybe dev, dev), kept from one run to the next; the pack colour

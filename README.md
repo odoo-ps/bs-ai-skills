@@ -5,7 +5,7 @@ Claude Code skills of the QuickStart team. One folder per skill in `skills/`: a 
 
 | Skill | When | You give | You get |
 |---|---|---|---|
-| [`sko`](skills/sko/SKILL.md) | 1. Before the kick-off | The sales qualification, then your handover notes | A one-page PDF: questions for sales, points to check, a colour for the fit with the pack |
+| [`sko`](skills/sko/SKILL.md) | 1. Before the kick-off | The sales qualification, then your handover notes | A one-page brief to copy into the task, and its PDF: questions for sales, points to check, a colour for the fit with the pack |
 | [`kickoff`](skills/kickoff/SKILL.md) | 2. Kick-off | `/sko` done, then the kick-off notes | The question guide to paste in the task, then what still blocks and the phasing slide |
 | [`demo`](skills/demo/SKILL.md) | 3. Configuration | The phase to build | A test database configured with fictitious data, and a PDF: what to test, how to set it up |
 | [`presales`](skills/presales/SKILL.md) | Any time | A presales ticket | The questions to ask first, then the answer with screenshots, ready to paste |

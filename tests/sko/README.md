@@ -20,9 +20,10 @@ be tested without a full run (hand-written `.sko.json`).
 
 ## Acceptance criteria
 
-- One PDF, one page (two at most), readable in two minutes.
+- One page for a usual project; several for a very big one, every line concrete.
 - No technique in the brief (no code path, model, field, module); proofs are in `.sko.json`.
-- Every red or orange block has a `Check:` point; at most 6 salesperson questions, 3 points per block.
+- Every red or orange block has a `Check:` point; about 6 salesperson questions and 3 points per block, more only for a very big
+  project.
 - Every non-standard demo promise is a salesperson question in run 1.
 - Nothing invented: every point rests on the qualification, the notes or a code proof.
 - Pack line: a colour (green, orange, red) with 1 to 3 reasons and no hour figure; two runs on the same
