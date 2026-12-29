@@ -37,7 +37,7 @@ never for a question of principle). Skip the database when the ticket is answere
    `python3 <skill>/../demo/scripts/run.py script qs_presales_<slug> <version> <data.py>`. Set the feature on (the option
    ticked) so the screens show the result.
 3. Serve: `python3 <skill>/../demo/scripts/run.py serve qs_presales_<slug> --port <free port>`.
-4. Shots: write `shots.json` (format in `scripts/shoot.py`), output in `<workspace>/clients/presales-<slug>/img/`, then
+4. Shots: write `shots.json` (format in `scripts/shoot.py`), output in `clients/presales-<slug>/img/`, then
    `~/odev/virtualenvs/<version>/bin/python <skill>/scripts/shoot.py shots.json`.
    - One shot per step of the answer: where to click, what it changes, what the customer sees.
    - Boxes on what matters only (2 at most per shot), labels of a few words, numbered when they follow an order.

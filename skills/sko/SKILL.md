@@ -10,7 +10,7 @@ description:
     notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
     'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.6"
+    version: "2.7"
 ---
 
 # /sko — one-page brief before the handover and the KO1
@@ -57,10 +57,12 @@ and `flags.md` only.
 
 The qualification and the notes are client content. Odoo's internal AI policy applies, in short:
 - **Account and contract.** Client content only on an Odoo corporate Claude account, and only if nothing in the
-  client's contract forbids AI processing. First look for a standing confirmation in the `CLAUDE.md` of the
-  workspace that holds the client folder (e.g. the folder above `clients/`); found, and no confidentiality or
-  no-AI clause in the inputs → go on without asking. Otherwise ask once per client, in one line. Not confirmed →
-  stop and say the salesperson can check.
+  client's contract forbids AI processing. The consultant's standing confirmation is one file:
+  `cat ~/.config/qs-skills/ai-confirmed 2>/dev/null` (one command, never a search of the disk). Present, and no
+  confidentiality or no-AI clause in the inputs → go on without asking. Absent → ask once, in one line ("Odoo
+  corporate Claude account, and no contract forbids AI for your clients unless you say so?"); on yes, write it
+  for good: `mkdir -p ~/.config/qs-skills && echo "confirmed $(date +%F)" > ~/.config/qs-skills/ai-confirmed`.
+  A clause in the inputs → stop and ask for this client. Not confirmed → stop and say the salesperson can check.
 - **Sensitive data stops the run.** Health, religion, union, criminal record, national number, IBAN, salary,
   appraisal, passwords or API keys found in an input: do not repeat the value, do not write it anywhere, ask the
   consultant to remove it and send the input again.
@@ -70,8 +72,8 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 
 ## Steps
 
-1. **Folder.** The folder the consultant names, else the client-folder location given by the project's CLAUDE.md,
-   else `clients/<slug>/` under the working directory; never inside a skills repository. Inside a git work tree,
+1. **Folder.** The folder the consultant names, else `clients/<slug>/` under the working directory (no search of
+   the disk for a configuration); never inside a skills repository. Inside a git work tree,
    check it is ignored (`git check-ignore -q`); if not, warn the consultant (do not edit a `.gitignore` that is
    not theirs). No qualification and no `.sko.json` → ask for it, the only question worth stopping for.
 2. **Version.** `python3 <skill>/scripts/odoo_source.py resolve --platform <online|sh|onpremise> [--version <v>]`.
@@ -85,7 +87,8 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 5. **Write `.sko.json`** (`brief.md`): salesperson questions (run 1) or handover changes (run 2), app blocks,
    needs, facts and proofs.
 6. **Render**: `python3 <skill>/scripts/build_brief.py <client folder>`. Fix every ERROR, read every WARNING,
-   render again. Aim for one page; a very big project may take several, as long as every line is concrete. When it is
+   render again; fix the checker's messages in one edit, not one by one. Look at the rendered page once, at
+   the end; at most one layout fix after that. Aim for one page; a very big project may take several, as long as every line is concrete. When it is
    final, render once more with `--open`, **except in run 2**: the `kickoff` guide follows in the same prompt and
    is the one that opens (one window per prompt).
 7. **Report** in 3 lines: the page's `file://` link (the `open:` line the renderer prints), the colour and its
@@ -110,6 +113,8 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 
 ## Changelog
 
+- 2.7 — faster: the AI confirmation is kept in one file (asked once, not every run); no search of the disk
+  for the client folder; one visual check of the page.
 - 2.6 — one window per prompt: in run 2 only the kickoff guide opens; the same page never opens twice.
 - 2.5 — a very big project may take several pages, as long as every line is concrete.
 - 2.4 — the brief is a page with a copy button that keeps its look once pasted in Odoo, plus the PDF.

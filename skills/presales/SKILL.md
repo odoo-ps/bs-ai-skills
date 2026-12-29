@@ -50,8 +50,8 @@ judge that again.
    Questions are short, in the salesperson's words, ready to paste in the chatter.
 3. **Work the case** with its reference: `references/feature.md`, `references/estimate.md` or
    `references/integration.md`. A development spec for a developer: `references/dev-spec.md`.
-4. **Render** with `references/page.md`: write `answer.json` in `<workspace>/clients/presales-<slug>/` (the working
-   folder, next to the client folders of the other skills), then `python3 <skill>/scripts/render.py <answer.json>` and, once it is final, open the HTML page once (`xdg-open`), never after an intermediate render. The page carries the
+4. **Render** with `references/page.md`: write `answer.json` in `clients/presales-<slug>/` under the working directory (no search
+   of the disk), then `python3 <skill>/scripts/render.py <answer.json>` and, once it is final, open the HTML page once (`xdg-open`), never after an intermediate render. The page carries the
    "Copy answer" button (text and images, for the ticket's "3. Functional Specification"); the PDF is the same
    content, for when a file must be attached or sent to a developer.
 5. **Reply in chat in 3 lines:** the verdict, what to check, the page path. No recap of the ticket.
