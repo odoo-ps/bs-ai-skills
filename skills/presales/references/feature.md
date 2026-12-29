@@ -42,8 +42,19 @@ never for a question of principle).
    `python3 <skill>/../demo/scripts/run.py script qs_presales_<slug> <version> <data.py>`. Set the feature on (the option
    ticked) so the screens show the result.
 3. Serve: `python3 <skill>/../demo/scripts/run.py serve qs_presales_<slug> --port <free port>`.
-4. Shots: write `shots.json` (format in `scripts/shoot.py`), output in `clients/presales-<slug>/img/`, then
-   `~/odev/virtualenvs/<version>/bin/python <skill>/scripts/shoot.py shots.json`.
+4. Shots: write `shots.json`, `out_dir` = the absolute path of `clients/presales-<slug>/img/`, then
+   `~/odev/virtualenvs/<version>/bin/python <skill>/scripts/shoot.py shots.json`. Format (all you need):
+   ```json
+   {"base": "http://localhost:<port>", "db": "qs_presales_<slug>", "login": "admin", "password": "admin",
+    "out_dir": "/abs/.../clients/presales-<slug>/img",
+    "shots": [{"name": "s1_form", "url": "/odoo/action-.../1", "wait": ".o_form_view",
+               "click": [{"selector": "button", "contains": "Text"}],
+               "boxes": [{"selector": ".o_field_widget[name=x]", "contains": "", "label": "1. Few words",
+                          "color": "main|warn|ok|info", "pos": "above|below|left|right"}],
+               "clip": ".o_form_sheet"}]}
+   ```
+   `click`, `contains`, `pos` and `clip` are optional. In `answer.json` the image is `{"img": "img/s1_form.jpg"}`,
+   relative to `answer.json`.
    - One shot per step of the answer: where to click, what it changes, what the customer sees.
    - Boxes on what matters only (2 at most per shot), labels of a few words, numbered when they follow an order.
      Colours: `main` (the object), `warn` (what changes), `ok` (the result for the customer), `info` (where to click).

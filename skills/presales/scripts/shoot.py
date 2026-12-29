@@ -13,7 +13,7 @@ shots.json:
     "wait": ".o_form_view .o_data_row",     # CSS that must exist before the shot
     "click": [{"selector": "...", "contains": "text"}],   # optional clicks, in order
     "boxes": [{"selector": "css", "contains": "text", "all": false,
-               "label": "what to look at", "color": "#e8930c", "pos": "above|below|left|right"}],
+               "label": "what to look at", "color": "main|warn|ok|info or #hex", "pos": "above|below|left|right"}],
     "clip": "css of the area to keep", "clip_contains": "text"   # optional; else the viewport
   }]
 }

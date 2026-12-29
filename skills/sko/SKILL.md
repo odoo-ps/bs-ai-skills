@@ -10,7 +10,7 @@ description:
     notes about a client already prepared with /sko, even without a command. Also in French: 'prépare le KO1',
     'analyse la qualif', 'voici la qualification', 'voici mes notes de passation'."
 metadata:
-    version: "2.7"
+    version: "2.8"
 ---
 
 # /sko — one-page brief before the handover and the KO1
@@ -52,6 +52,8 @@ App files: `general`, `crm`, `sales`, `purchase`, `inventory`, `manufacturing`, 
 `field_service`, `pos`, `invoicing` (also full accounting), `ecommerce` (also website, portal), `project` (also
 timesheets, planning), `hr` (also time off, expenses, attendance), `studio`. An app with no file: use `general`
 and `flags.md` only.
+
+The JSON formats are written in these references: never read the scripts' code to find them.
 
 ## Guardrails (before reading any client document)
 
@@ -113,6 +115,7 @@ The qualification and the notes are client content. Odoo's internal AI policy ap
 
 ## Changelog
 
+- 2.8 — faster: the `.sko.json` format is in `brief.md`, never read in the scripts' code.
 - 2.7 — faster: the AI confirmation is kept in one file (asked once, not every run); no search of the disk
   for the client folder; one visual check of the page.
 - 2.6 — one window per prompt: in run 2 only the kickoff guide opens; the same page never opens twice.

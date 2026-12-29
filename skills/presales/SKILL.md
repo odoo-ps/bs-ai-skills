@@ -9,7 +9,7 @@ description:
     a pasted presales ticket, or any salesperson's 'is it possible in Odoo' question. Also in French: 'ticket presales',
     'réponds au commercial', 'est-ce possible dans Odoo', 'combien de temps pour ce pack'."
 metadata:
-    version: "1.4"
+    version: "1.5"
 ---
 
 # /presales — answer a presales ticket
@@ -20,11 +20,15 @@ judge that again.
 
 ## Hard rules
 - **The ticket's Odoo version.** A customer with a database: its version, blocking if unknown (stop and ask).
-  No database given (prospect): the most recent released version (the highest `origin/<branch>` whose
-  `odoo/release.py` is final), written at the top of the answer.
+  No database given (prospect): the most recent released version, in one command:
+  `python3 <skill>/../sko/scripts/odoo_source.py resolve --platform online` (`target_branch`), written at the top
+  of the answer.
 - **Every Odoo statement is checked in the code of that version**
   (`git -C ~/odoo/repositories/odoo/{odoo,enterprise} grep|show origin/<version>`, read only). Compare with the
-  versions around it when it changes the answer (older: since when; newer: will an upgrade solve it).
+  versions around it when it changes the answer (older: since when; newer: will an upgrade solve it). The test
+  runs on the ticket's version; a second version is tested only when the salesperson's answer depends on it
+  (the customer would have to upgrade), its database built with `run.py build` in the background at step 1 too,
+  never by hand with `odoo-bin`.
   A branch missing locally proves nothing: say it is not checked, never conclude "not available" from it.
 - **Order of solutions, always:** standard (and workarounds inside the standard) → Studio (fields, views,
   automations, no code) → light code (Studio computed field, automation with a short Python action) → development.
@@ -68,12 +72,15 @@ judge that again.
 | Integration (API, EDI, webhook, file exchange) | `references/integration.md` |
 | `answer.json` format and writing rules | `references/page.md` |
 
-Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py` (annotated screenshots, run with
+The formats (`answer.json`, `shots.json`) are in `references/page.md` and `references/feature.md`: never read
+the scripts' code to find them. Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py` (annotated screenshots, run with
 `~/odev/virtualenvs/<version>/bin/python`). Test databases are built with the `/demo` skill's scripts
 (`<skill>/../demo/scripts/run.py`, `seed.py`): `/presales` needs `/demo` installed next to it.
 
 ## Changelog
 
+- 1.5 — faster: version from `odoo_source.py resolve`; a second version tested only when the answer
+  depends on it; screenshot format written out, no reading of the scripts.
 - 1.4 — every feature answer is tested on the database, "no" included; the answer says what was tested.
 - 1.3 — faster: the test database builds in the background from step 1 while the code is read; a second
   ticket reuses it; fields read with `run.py fields`.

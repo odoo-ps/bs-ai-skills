@@ -9,7 +9,7 @@ description:
     KO1 notes are pasted for a client prepared with /sko, or the consultant asks for the phasing. Also in
     French: 'prépare le kick-off', 'les questions du KO1', 'voici les notes du KO1', 'fais le phasing'."
 metadata:
-    version: "2.4"
+    version: "2.5"
 ---
 
 # /kickoff — from the question guide to the phasing
@@ -42,6 +42,8 @@ Pick the stage from the folder and the input, never ask: no `.kickoff.json` → 
 
 Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `online`, `rental`, `services`,
 `crm`, `people`. An activity with no file: write its questions from `method.md` alone.
+
+The JSON formats are written in these references: never read the scripts' code to find them.
 
 ## Steps
 
@@ -76,6 +78,7 @@ Area files: `purchase`, `storage`, `production`, `sales`, `shop`, `invoicing`, `
 
 ## Changelog
 
+- 2.5 — faster: the JSON formats are in the references, never read in the scripts' code.
 - 2.4 — one window per prompt: only the last document opens; the same page never opens twice.
 - 2.3 — the alias domain question is always in the guide, and recalled after the KO1 when it has no answer; the copy button keeps the colours and
   sizes once pasted in Odoo (script shared with `sko`).
