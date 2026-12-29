@@ -24,10 +24,15 @@
 Screenshots whenever one picture says it faster than text (almost always for a standard or Studio answer;
 never for a question of principle). Skip the database when the ticket is answered by "no" or by a question.
 
-1. Build: `python3 <skill>/../demo/scripts/run.py build qs_presales_<slug> <version> <modules>` — only the apps the screens
-   need (about 50 s for Sales). The admin speaks English; for a French ticket add
+1. Build **in the background, as soon as the version and the apps are known** (step 1 of the skill), and read the
+   code meanwhile: `python3 <skill>/../demo/scripts/run.py build qs_presales_<slug> <version> <modules>` — only the
+   apps the screens need (about 50 s for Sales, 70 s for Planning + Attendances). Never wait for it in the
+   foreground, never with `pgrep` or `sleep`: `run.py script` waits for the build by itself. A second ticket on the
+   same version in the session: reuse the database and `run.py install` the missing apps (seconds) instead of a
+   new build. The admin speaks English; for a French ticket add
    `env.ref('base.user_admin').lang = 'fr_BE'` to the data script.
-2. Data: a short script with the `seed.py` helpers (`partner`, `category`, `product`, `sale`, …) or plain ORM,
+2. Data: a short script with the `seed.py` helpers (`partner`, `category`, `product`, `sale`, …) or plain ORM
+   (fields of the version read with `run.py fields <db> <version> <model>`, never guessed),
    shaped on the ticket's example with fictitious names, then
    `python3 <skill>/../demo/scripts/run.py script qs_presales_<slug> <version> <data.py>`. Set the feature on (the option
    ticked) so the screens show the result.

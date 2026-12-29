@@ -9,7 +9,7 @@ description:
     a pasted presales ticket, or any salesperson's 'is it possible in Odoo' question. Also in French: 'ticket presales',
     'réponds au commercial', 'est-ce possible dans Odoo', 'combien de temps pour ce pack'."
 metadata:
-    version: "1.2"
+    version: "1.3"
 ---
 
 # /presales — answer a presales ticket
@@ -40,6 +40,9 @@ judge that again.
 1. **Read the ticket** (description, chatter, attachments). Note the version (rule above), the need and why.
    Classify: `feature` (can Odoo do X), `estimate` (how long for a pack or a scope), `integration` (connect Odoo to
    another system). One ticket, one kind; if it mixes them, answer the main one and say what is left.
+   **Speed:** a feature answer with screens needs a test database: start its build in the background now
+   (`references/feature.md` § 2), then read the code while it builds. Read the code in a few targeted searches,
+   not file after file.
 2. **Missing information.** List the questions that change the answer.
    - Blocking (the answer would be a guess): say so plainly — "I cannot answer without these" — render the
      questions page (verdict `questions`) and stop.
@@ -68,5 +71,7 @@ Scripts: `scripts/render.py` (page and PDF, standard library), `scripts/shoot.py
 
 ## Changelog
 
+- 1.3 — faster: the test database builds in the background from step 1 while the code is read; a second
+  ticket reuses it; fields read with `run.py fields`.
 - 1.2 — "Copy answer" keeps the colours, sizes and tables once pasted in Odoo (script shared with `sko`).
 - 1.1 — the page opens once, when final; French trigger phrases.
