@@ -21,8 +21,13 @@
    Keep only those that matter for this ticket.
 
 ## 2. Show it on a test database
+**The test is mandatory**, whatever the verdict: the answer is proven on the database, not only read in the code.
+A "yes" or a workaround is done for real (the record created, the automation run, the result read back); a
+"no" is tried too (the field, option or behaviour looked for and not found, or the attempt that fails). The test
+script prints what it checked; the answer says "Tested on <version>: ..." and lists what stays untested (e.g. a
+real email send without a mail server). Only a blocking-questions page skips the database.
 Screenshots whenever one picture says it faster than text (almost always for a standard or Studio answer;
-never for a question of principle). Skip the database when the ticket is answered by "no" or by a question.
+never for a question of principle).
 
 1. Build **in the background, as soon as the version and the apps are known** (step 1 of the skill), and read the
    code meanwhile: `python3 <skill>/../demo/scripts/run.py build qs_presales_<slug> <version> <modules>` — only the
