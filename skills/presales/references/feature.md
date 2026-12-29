@@ -44,6 +44,9 @@ never for a question of principle). Skip the database when the ticket is answere
      Colours: `main` (the object), `warn` (what changes), `ok` (the result for the customer), `info` (where to click).
    - `clip` on the useful area (the lines, the menu), never the whole screen.
    - A shot that fails (box not found) is fixed, never dropped silently.
+   - **One pass:** shoot the final shots directly, boxes and labels included, no raw preview series first. Place
+     labels beside what they point at, never over a value. Look at them once; at most one fix round, only for a
+     shot that hides or misstates the information (a misplaced label that hides nothing stays).
 5. Look at every image before using it. Then stop the server (`run.py stop`). The database is left for the session;
    drop it only on request (`odev delete`, after confirmation).
 
