@@ -8,7 +8,7 @@ description:
     the phasing of /kickoff is final. Also in French: 'fais la démo', 'monte la démo', 'prépare la base de test',
     'configure la phase 1', 'prépare la config'."
 metadata:
-    version: "1.4"
+    version: "1.5"
 ---
 
 # /demo — a ready test database per phase
@@ -45,12 +45,15 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
    from the answers (recorded in `.demo/decisions.json`).
 2. **Build once, for the whole project** (phase 1 only): every app of every phase in `.phasing.json`, the
    localisation and the language, so each app is set up right the first time: `run.py build qs_<slug> <version>
-   <modules> --folder <client folder>` (notes the project in `.demo/project.json`). Later phases reuse this
-   database and never rebuild it.
+   <modules> --folder <client folder>` (notes the project in `.demo/project.json`), **in the background**: write
+   the phase script meanwhile. Later phases reuse this database and never rebuild it. **Never wait for the build
+   with `pgrep`, `sleep` or a loop** (a `pgrep -f` pattern matches its own command and waits until its timeout:
+   8 minutes lost once): `run.py script` and `install` wait for the build by themselves.
 3. **Configure and fill** in one phase script, saved as `<client folder>/.demo/phase<N>.py` (`references/data.md`, `references/customize.md`), run with
    `run.py script`. Phase 1 lays the foundation of the whole project (company, people, the full range, partners,
-   irreversible settings) and weeks of history; later phases only add their set-up and data. Fix and rerun until
-   `COMMITTED`.
+   irreversible settings) and weeks of history; later phases only add their set-up and data. Use the `seed.py`
+   helpers; before any raw `create`, read the model's fields for this version once (`run.py fields <db>
+   <version> <model>…`, seconds) instead of guessing them. Fix and rerun until `COMMITTED`.
 4. **Check** in the database, with a short script, what the scenarios will show (lots, traceability, states).
 5. **Hand over clean**: if the build needed several tries, `run.py build --force` once so numbers start at 1;
    `run.py serve` (first free port from 8069: another session may hold 8069; give the port it prints);
@@ -75,6 +78,9 @@ stop: run `/kickoff` first. One conversation per phase is the normal way: each o
 
 ## Changelog
 
+- 1.5 — faster: `script` and `install` wait for a background build by themselves (`run.py wait`), a dead
+  build is reported at once; `run.py fields` lists a model's fields for the version; `seed.product` handles
+  20.0+ tracking (no 'none').
 - 1.4 — the same PDF or database page never opens twice in 10 minutes; this file restored after it was emptied by
   mistake in 1.3's merge.
 - 1.3 — `run.py pdf` adds a copy button to the HTML sheet, which keeps its look once pasted in Odoo; `--open` opens

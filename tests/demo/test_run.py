@@ -2,6 +2,7 @@
 
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills" / "demo" / "scripts"))
@@ -56,6 +57,44 @@ class TestRun(unittest.TestCase):
         self.assertIn("application/vnd.odoo.odoo-editor", once)
         self.assertTrue(once.endswith("</body></html>"))
         self.assertEqual(run.with_copy_button(once), once)
+
+
+class TestWaitBuild(unittest.TestCase):
+    """`script` and `install` wait for a background build: no pgrep loop that can match itself."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.status = Path(self.tmp.name, "status")
+        self.patch = unittest.mock.patch.object(run, "status_file", lambda db: self.status)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_no_build_returns_at_once(self):
+        run.wait_build("qs_x")
+
+    def test_done_returns_at_once(self):
+        self.status.write_text("done")
+        run.wait_build("qs_x")
+
+    def test_failed_build_stops(self):
+        self.status.write_text("failed odev create refused")
+        with self.assertRaises(SystemExit):
+            run.wait_build("qs_x")
+
+    def test_dead_build_process_stops_instead_of_waiting(self):
+        self.status.write_text("running 999999999")
+        with self.assertRaises(SystemExit):
+            run.wait_build("qs_x", timeout=5)
+
+    def test_waits_until_the_build_ends(self):
+        import os
+        import threading
+        self.status.write_text(f"running {os.getpid()}")
+        threading.Timer(0.5, lambda: self.status.write_text("done")).start()
+        run.wait_build("qs_x", timeout=10)
+        self.assertEqual(self.status.read_text(), "done")
 
 
 if __name__ == "__main__":

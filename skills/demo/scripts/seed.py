@@ -94,6 +94,8 @@ def product(name, categ, uom='uom.product_uom_unit', tracking='none', vendor=Non
         vals.update(use_expiration_date=True, expiration_time=expiry_days)
     # Keep only the fields this database has (e.g. no tracking or is_storable without Inventory).
     known = env['product.product']._fields
+    if 'tracking' in known and 'none' not in dict(known['tracking'].selection):
+        vals['tracking'] = tracking if tracking in ('lot', 'serial') else False   # 20.0+: False = not tracked
     p = env['product.product'].create({k: v for k, v in vals.items() if k in known})
     if vendor:
         env['product.supplierinfo'].create({
@@ -146,7 +148,7 @@ def _validate(picking, lots=None):
     lots = list(lots or [])
     picking.action_assign()
     for move in picking.move_ids:
-        if move.has_tracking != 'none' and picking.picking_type_code == 'incoming':
+        if move.has_tracking in ('lot', 'serial') and picking.picking_type_code == 'incoming':
             if not lots:
                 raise ValueError(f"{picking.name}: give one lot name per tracked line ({move.product_id.name})")
             move.move_line_ids.unlink()
@@ -190,7 +192,7 @@ def sale(customer, lines, confirm=True, deliver=False, commitment_days=None):
 def _assign_component_lots(mo):
     """Give every tracked component line a lot really in stock, earliest expiry first, split when one is short."""
     Quant = env['stock.quant']
-    for move in mo.move_raw_ids.filtered(lambda m: m.has_tracking != 'none'):
+    for move in mo.move_raw_ids.filtered(lambda m: m.has_tracking in ('lot', 'serial')):
         for line in move.move_line_ids.filtered(lambda ml: not ml.lot_id):
             needed = line.quantity
             quants = Quant.search([('product_id', '=', move.product_id.id), ('lot_id', '!=', False),

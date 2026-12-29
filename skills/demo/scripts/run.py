@@ -6,8 +6,13 @@ Usage:
                                                        create the database with every app of the project and note
                                                        it in <client folder>/.demo/project.json; refuses an
                                                        existing database unless --force (it is lost)
+    run.py wait    <db>                                wait for a build started in the background (never poll it
+                                                       with pgrep or sleep: `script` and `install` wait by themselves)
+    run.py fields  <db> <version> <model> [<model>...] the fields of a model in this version (name, type, required,
+                                                       selection values): read them before any raw `create`
     run.py script  <db> <version> <script.py>          run a phase script in `odoo-bin shell`, seed.py helpers in
-                                                       scope; committed at the end, or nothing on the first error
+                                                       scope; committed at the end, or nothing on the first error;
+                                                       waits first for a build still running
     run.py install <db> <modules>                      install more apps on the same database (server restarted)
     run.py serve   <db> [--port N] [--open]            start the server in the background and wait; first free port
                                                        from 8069 unless --port; --open opens the browser
@@ -115,8 +120,44 @@ def odev(*args):
     return output
 
 
+def status_file(db):
+    return Path(tempfile.gettempdir()) / f"qs-build-{db}.status"
+
+
+def wait_build(db, timeout=1200):
+    """Return once a build of the database started in the background is over; stop if it failed."""
+    status = status_file(db)
+    started, told = time.time(), False
+    while status.exists() and status.read_text().startswith("running"):
+        pid = status.read_text().split()[1:2]
+        if pid and not Path(f"/proc/{pid[0]}").exists() and sys.platform.startswith("linux"):
+            fail(f"the build of {db} stopped before the end (process {pid[0]} is gone): run `build --force` again")
+        if not told:
+            print(f"waiting for the build of {db}…", flush=True)
+            told = True
+        if time.time() - started > timeout:
+            fail(f"the build of {db} still runs after {timeout} s")
+        time.sleep(1)
+    text = status.read_text().strip() if status.exists() else ""
+    if text.startswith("failed"):
+        fail(f"the build of {db} failed: {text[7:]}")
+    if told:
+        print(f"build over ({time.time() - started:.0f} s waited)")
+
+
 def build(db, version, modules, force=False, folder=None):
     guard(db)
+    status = status_file(db)
+    status.write_text(f"running {os.getpid()}")
+    try:
+        _build(db, version, modules, force, folder)
+    except BaseException as error:      # fail() exits: record why, so `wait` and `script` stop at once
+        status.write_text(f"failed {error}")
+        raise
+    status.write_text("done")
+
+
+def _build(db, version, modules, force, folder):
     if exists(db) and not force:
         fail(f"{db} exists: later phases reuse it (`run.py install` for a new app); --force rebuilds it from "
              "scratch and loses everything in it")
@@ -135,6 +176,7 @@ def build(db, version, modules, force=False, folder=None):
 
 def install(db, modules):
     guard(db)
+    wait_build(db)
     was_running = running(db)
     if was_running:
         stop(db)
@@ -163,6 +205,7 @@ def compose(body, seed):
 
 def script(db, version, path):
     guard(db)
+    wait_build(db)
     program = compose(Path(path).read_text(encoding="utf-8"), (HERE / "seed.py").read_text(encoding="utf-8"))
     started = time.time()
     result = subprocess.run(shell_command(db, version), input=program, capture_output=True, text=True)
@@ -172,6 +215,34 @@ def script(db, version, path):
     print(f"({time.time() - started:.0f} s)")
     if "COMMITTED" not in result.stdout:
         sys.exit(1)
+
+
+FIELDS_PROGRAM = """
+import json
+for model in MODELS:
+    if model not in env:
+        print(f"== {model}: not installed in this database")
+        continue
+    info = env[model].fields_get(attributes=['type', 'required', 'readonly', 'selection', 'relation', 'string'])
+    print(f"== {model}")
+    for name in sorted(info):
+        f = info[name]
+        if name.startswith('_') or name in ('id', 'create_uid', 'write_uid', 'create_date', 'write_date', 'display_name'):
+            continue
+        extra = f" -> {f['relation']}" if f.get('relation') else ""
+        if f.get('selection'):
+            extra = " [" + ", ".join(str(k) for k, _ in f['selection']) + "]"
+        flags = ("*" if f.get('required') else "") + ("ro" if f.get('readonly') else "")
+        print(f"  {name} {f['type']}{flags and ' ' + flags}{extra}")
+"""
+
+
+def fields(db, version, models):
+    guard(db)
+    wait_build(db)
+    program = f"MODELS = {models!r}\n" + FIELDS_PROGRAM
+    result = subprocess.run(shell_command(db, version), input=program, capture_output=True, text=True)
+    print("\n".join(l for l in result.stdout.splitlines() if l.startswith(("==", "  "))))
 
 
 def free_port(start=8069, end=8099):
@@ -350,6 +421,10 @@ def main():
     b.add_argument("--folder", help="client folder: the project is noted in <folder>/.demo/project.json")
     s = sub.add_parser("script")
     s.add_argument("db"), s.add_argument("version"), s.add_argument("path")
+    w = sub.add_parser("wait")
+    w.add_argument("db")
+    f = sub.add_parser("fields")
+    f.add_argument("db"), f.add_argument("version"), f.add_argument("models", nargs="+")
     i = sub.add_parser("install")
     i.add_argument("db"), i.add_argument("modules")
     v = sub.add_parser("serve")
@@ -367,6 +442,11 @@ def main():
         build(args.db, args.version, args.modules, args.force, args.folder)
     elif args.command == "script":
         script(args.db, args.version, args.path)
+    elif args.command == "wait":
+        wait_build(args.db)
+        print(f"{args.db}: ready")
+    elif args.command == "fields":
+        fields(args.db, args.version, args.models)
     elif args.command == "install":
         install(args.db, args.modules)
     elif args.command == "serve":

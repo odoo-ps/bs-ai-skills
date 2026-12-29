@@ -17,7 +17,9 @@
 R=<skill>/scripts/run.py
 python3 $R build   qs_brewery saas-19.4 contacts,purchase,stock,mrp,sale_management,account,point_of_sale,l10n_be \
                    --folder <client folder>             # notes db, version and apps in .demo/project.json
-python3 $R script  qs_brewery saas-19.4 phase1.py       # seed.py helpers in scope; prints its duration
+python3 $R fields  qs_brewery saas-19.4 product.pricelist.item   # the fields of the version, before a raw create
+python3 $R script  qs_brewery saas-19.4 phase1.py       # waits for the build if it still runs; seed.py helpers in scope
+python3 $R wait    qs_brewery                           # only if you need the database without running a script
 python3 $R install qs_brewery website_sale              # an app nobody planned; the server is restarted
 python3 $R serve   qs_brewery                           # background server on the first free port, waits; --open for the browser
 python3 $R stop    qs_brewery
@@ -38,6 +40,9 @@ with no dump, it rebuilds by replaying the phase scripts in order, so keep each 
 ## Pitfalls already met (and handled by `seed.py` where possible)
 
 - odev log level in capitals (`-v WARNING`); `--non-interactive` everywhere.
+- Never wait for a background build with `pgrep -f "run.py build …"`: the pattern matches the waiting command
+  itself, which then waits until its timeout. `script`, `install` and `fields` wait by themselves.
+- 20.0+: `tracking` has no `'none'` (False = not tracked) and `store_by` drives it; `seed.product` handles it.
 - odev refuses to install while the database runs: `run.py install` stops and restarts the server for you.
 - A localisation may pull an Enterprise module with a Python library missing in odev's environment (e.g. `pyjwt` for
   `l10n_be_reports`). Never install it yourself: give the consultant the one line
