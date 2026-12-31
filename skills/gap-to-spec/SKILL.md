@@ -1,10 +1,15 @@
 ---
 name: gap-to-spec
 description:
-    "Documents a need that standard Odoo does not cover and turns it into a specification: gap card with
-    the options and their cost, client decision, then the functional specification handed to development.
-    Use when functional-technical-challenge concludes 'Not standard', or when a development must be
-    specified or estimated."
+    "Use when a development, or a Studio change with formulas, must be described, estimated or approved: the need is
+    known and the standard does not cover it, or the user asks for a spec, a gap card or a brief for the
+    developers. Writes the gap card (options, cost, risk) and, once accepted, the functional
+    specification. Triggers: 'write the spec', 'spec this development', 'estimate this dev', 'gap
+    analysis', 'écris la spec', 'fais une fiche d'écart', 'analyse fonctionnelle', 'brief pour les
+    devs', 'chiffre ce développement'. If nobody has looked for a standard answer yet, use functional-
+    technical-challenge first."
+metadata:
+    version: "5.0"
 ---
 
 # Gap to specification
@@ -22,8 +27,12 @@ standard options) · `project-history` (the decision) · `testing-stories` and `
 
 ## Entry condition
 
-`functional-technical-challenge` has run and its verdict is `Not standard`. If not, run it first: this
-skill does not look for standard options again, it reuses the ones found.
+The need is known and a standard answer has been looked for: usually `functional-technical-challenge` has run
+and option C (development) was chosen on its decision card. If not, run it first. If the consultant has already made that analysis, take
+theirs and go on: do not make them start over.
+
+**Defaults, not obligations.** The card and the spec structure can be adapted to the size of the need or to the
+team's own template. Asked for the spec only → write the spec.
 
 ## 1. Gap card (internal, team's language)
 
@@ -34,7 +43,7 @@ GAP-<nn> — <need in a few words>     Status: to analyse | proposed | accepted 
 Need             from the challenge: what the client must achieve, and why
 Source           meeting / document, date, who asked
 Standard options from the challenge: each option, and what it does not cover
-Studio option    Odoo Online only — what it would do — estimate + buffer
+Studio option    Custom plan only — what it would do — estimate + buffer
 Dev option       what would be built, in one paragraph — estimate + buffer — budget risk (low | medium | high)
 Recommendation   the cheapest option that solves the problem, and what the client gives up with it
 Decision         D-nn in project-history.md
@@ -50,8 +59,11 @@ Only when the client accepted the development. File: `spec-gap-<nn>-<short-name>
 
 ## Rules
 
-* **Studio depends on the hosting.** On Odoo Online it is an option, with its estimate. On Odoo.sh and
-  On-Premise it is a development, and existing Studio changes are a migration to estimate.
+* **Studio depends on the plan, then on the hosting.** Standard plan: no Studio. Custom plan on Odoo Online: a normal
+  option, with its estimate. Custom plan on Odoo.sh or On-Premise: ask the development team first; they may want it as
+  code, and existing Studio changes are then a migration to estimate.
+* **No Python module on Odoo Online.** A need that requires one also requires a move to Odoo.sh or On-Premise: say it
+  in the recommendation.
 * **The spec says what and why; the technical analysis says how.** No method names, no XPath, no line
   counts.
 * **One gap, one spec.** Several needs in one spec hide their individual cost.
@@ -61,6 +73,8 @@ Only when the client accepted the development. File: `spec-gap-<nn>-<short-name>
 
 ## Changelog
 
+- v5 — Studio rule by plan; starts from option C of the decision card.
+- v4 — accepts the consultant's own analysis; structures are defaults; description with trigger phrases.
 - v3 — renamed from `odoo-impl-gap-to-spec`; the search for standard options moved to
   `functional-technical-challenge`; decision logged by `project-history`.
 - v2 — standalone, acceptance tests feed `testing-stories`.

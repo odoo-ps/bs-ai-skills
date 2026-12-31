@@ -1,10 +1,15 @@
 ---
 name: knowledge-documentation
 description:
-    "Documents a client's user stories as Standard Operating Procedures and delivers them as an Odoo data
-    module that creates Knowledge articles in the client's database, under their own section and without
-    touching existing articles. Use when the consultant wants documentation, SOPs or Knowledge articles for
-    the client's user stories or validated flows."
+    "Use when something must be documented for the client's users: SOPs, procedures, user guides, working
+    instructions or Knowledge articles, for a user story or a validated flow. Writes them as Standard
+    Operating Procedures and, for Odoo, builds a module that creates the Knowledge articles without
+    touching existing ones. Triggers: 'document this flow', 'write the SOP', 'user guide', 'Knowledge
+    article', 'documente ce flux', 'écris la procédure', 'fais la doc utilisateur', 'mode opératoire',
+    'articles Knowledge', 'documente les user stories'. Not for technical specs (gap-to-spec) nor for
+    the decision log (project-history)."
+metadata:
+    version: "5.1"
 ---
 
 # Knowledge documentation (SOPs)
@@ -21,6 +26,9 @@ once imported, creates the articles in the client's Knowledge app.
 
 ---
 
+**Defaults, not obligations.** The SOP template and its sections can be shortened or replaced by the client's own format, and a
+text to paste is fine when no module is wanted. The rules that protect existing articles do not change. What the consultant asks for, or usually does, wins over them.
+
 ## Assumptions about the database
 
 * The **Knowledge app is already installed** in the target database. The module depends on `knowledge`
@@ -30,6 +38,8 @@ once imported, creates the articles in the client's Knowledge app.
   article.
 * The module is imported by the consultant, the same way as a `configuration-module`. This skill writes
   and checks the module; it never imports it.
+* **Standard plan**: import, check, then uninstall the module (`configuration-module`, "The client's plan"). Import
+  refused → give the articles as text to paste into Knowledge.
 
 ## Workflow
 
@@ -54,13 +64,16 @@ once imported, creates the articles in the client's Knowledge app.
   who disagreed. The SOP describes how things are done, and why when it helps the reader.
 * **Client data** (product, partner, user names) only where it helps the reader follow the steps.
 * **Never modify existing articles**: the module creates records only, with its own XML IDs, under its
-  own root; no reference to an article it did not create, no deletion, no function call.
+  own root; no reference to an article it did not create, no deletion.
 * **Never tick Force init** when importing a new version: it overwrites the client's edits.
-* **Never uninstall** the module once imported: uninstalling deletes the articles it created, including
-  the client's later edits. Say it in the delivery note.
+* **Uninstall after acceptance, not before**: the articles stay, but importing the module again would create them a
+  second time ([references/module.md](references/module.md)).
 
 ## Changelog
 
+- v5.1 — articles survive the uninstall of the module.
+- v5 — fallback for clients on the Standard plan.
+- v4 — template and delivery form are defaults; description with trigger phrases.
 - v2 — renamed from `odoo-impl-knowledge-documentation`; aligned on `plan-mode`, `project-history` and the
   import path of `configuration-module`; warning on **Force init**.
 - v1 — created: SOP writing standards applied to user stories, delivered as a data module creating

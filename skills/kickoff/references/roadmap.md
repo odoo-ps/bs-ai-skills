@@ -8,6 +8,7 @@
   selling from stock), then by what the client needs first (legal deadline, first goods, first sales).
 * Phase 1 is the smallest set that meets the first hard deadline.
 * Put the "nice to have" items in their own last block, so the client sees them and sees they come last.
+* Phase 1 includes the data import it needs: contacts, products, stock (`data-import`).
 * List what is out of scope under the phasing, explicitly.
 
 ## Budget
@@ -24,6 +25,8 @@
 * A start and end date per phase, from the kick-off date, the client's availability, the deadlines that
   drive the go-live, and the hours (a phase of 35 h does not fit in a week when the client gives four
   hours a week).
+* **PROVISIONAL** in the subtitle while a point blocks ([analysis.md](analysis.md)), with the blocking topics
+  listed under the phasing.
 * Mark the go-live of each phase as a milestone.
 * Dates are a proposal: the slide says so.
 

@@ -1,10 +1,14 @@
 ---
 name: testing-stories
 description:
-    "Generates the testing stories that validate an Odoo flow: the use cases the client must test, built
-    from what was configured or developed, the decisions taken and the client's industry, delivered as a
-    spreadsheet the client fills while testing. Use when a flow has been validated and configured, or when
-    a development specification is finished."
+    "Use when something must be tested by the consultant or the client: a flow is configured or
+    validated, a module is ready, a development spec is finished, or the user asks what to test. Writes
+    the test cases (normal case, exceptions, the client's industry, regression), by default as a
+    spreadsheet the client fills in. Triggers: 'write the test cases', 'what should the client test',
+    'test plan', 'UAT', 'écris les tests', 'plan de test', 'scénarios de test', 'que doit tester le
+    client', 'le flux est validé'. Not for automated tests of code."
+metadata:
+    version: "4.0"
 ---
 
 # Testing stories
@@ -20,6 +24,9 @@ have broken. The client tests, the spreadsheet records who tested what and with 
 `project-history` (decisions to prove, result) · `knowledge-documentation` (after).
 
 ---
+
+**Defaults, not obligations.** The spreadsheet, its columns and the number of stories can change: a short list in the chat is
+fine for a small flow. What the consultant asks for, or usually does, wins over them.
 
 ## When it runs
 
@@ -75,5 +82,6 @@ If the script cannot run, deliver the same columns as a CSV.
 
 ## Changelog
 
+- v4 — format and depth are defaults; description with trigger phrases.
 - v2 — renamed from `odoo-impl-testing-stories`; stories point to `D-nn` entries of `project-history.md`.
 - v1 — created: testing stories when a flow is validated or a spec is finished; spreadsheet output.

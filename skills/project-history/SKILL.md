@@ -1,13 +1,16 @@
 ---
 name: project-history
 description:
-    "Keeps project-history.md, the project's decision log: decisions, changed decisions, change requests,
-    scope, estimate, deadline, team and configuration changes, each dated, sourced and with its reason.
-    Use on any project whenever the conversation, a client email, a meeting transcript or minutes bring a
-    decision, a validation (e.g. a development approved), a change of scope, estimate, deadline or team,
-    or a client change request; whenever someone asks why something was decided; and at the end of a
-    work session. Creates the file the first time. On a client change request, reads the history first
-    and recalls why the original decision was made."
+    "Use whenever a decision, a validation, a change request or a change of scope, estimate, deadline or
+    team appears in the conversation, a client email, a transcript or minutes; when someone asks why or
+    when something was decided; when the client goes back on something agreed; and at the end of a work
+    session. Keeps project-history.md, the project's dated and sourced decision log, and suggests
+    entries for approval. Triggers: 'the client approved', 'why did we choose', 'the client changed
+    their mind', 'close the session', 'le client a validé', 'on a décidé', 'pourquoi on avait fait ça',
+    'le client veut changer', 'fin de session', 'on clôture', 'mets à jour l'historique'. On a change
+    request, first recalls why the original decision was made."
+metadata:
+    version: "5.0"
 ---
 
 # Project history
@@ -74,7 +77,7 @@ Scope      <in / out>
 Estimate   <total> — D-nn
 Deadline   <date> — D-nn
 Team       <role: name>, client and internal
-Context    <version, hosting, tools, constraints that frame every choice>
+Context    <version, hosting, plan (Standard | Custom), LLMs the client approved, tools, constraints that frame every choice>
 Open       D-nn, D-nn (pending CRs and open questions)
 
 ## Log
@@ -102,6 +105,8 @@ Numbering: one sequence `D-01`, `D-02`… for every log entry, whatever its type
 
 ## Changelog
 
+- v5 — `Context` line also holds the plan and the approved LLMs.
+- v4.0 (description only) — trigger phrases in English and French.
 - v1.1 — a CR outcome is a new entry (`Answers D-nn`), not an edit, to keep the log append-only.
 - v1 — created: one skill owns project-history.md (create, suggest entries, recall reasons on change
   requests, end-of-session sweep).

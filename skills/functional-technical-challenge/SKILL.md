@@ -1,11 +1,15 @@
 ---
 name: functional-technical-challenge
 description:
-    "Challenges functional and technical (dev) requests on an Odoo project: understands the need before
-    answering, then offers 2 or 3 standard alternatives to Studio, code or development, each checked in
-    the docs or source of the project's version. Use whenever someone asks how to do something in Odoo,
-    asks for a field, an automation, a report, a Studio change, a module or a development, or brings a
-    solution without its reason, including plain questions where plan-mode does not start."
+    "Use whenever someone asks how to do something in Odoo or brings a solution: a field, a button, an
+    automation, a report, a Studio change, a module, a development. Finds the need behind the request,
+    then offers 2 or 3 options, standard first, each checked in the docs or source of the project's Odoo
+    version. Triggers: 'how do I do X in Odoo', 'is it possible to', 'we need a field', 'can we
+    develop', 'the client wants a button', 'comment faire X dans Odoo', 'est-ce possible en standard',
+    'il faut un champ', 'le client veut un développement', 'ajoute une automatisation'. Runs before gap-
+    to-spec. Not to write the spec itself (gap-to-spec)."
+metadata:
+    version: "5.0"
 ---
 
 # Functional and technical challenge
@@ -22,16 +26,21 @@ its plan.
 
 ## Scope: Odoo
 
-* **Standard** = anything set up in the interface without Studio, code or a module that is not Odoo's:
-  settings, configuration records, existing apps, process changes, reports, automation rules and server
-  actions without `Execute Code`.
-* **Not standard** = Studio, code (Python, `Execute Code` actions, QWeb edits), a third-party module, a
+* **Standard** = anything set up in the interface without code or a module that is not Odoo's: settings,
+  configuration records, existing apps, process changes, reports, automation rules and server actions without
+  `Execute Code`. **On the Custom plan, Studio without formulas is standard too**, offered after plain settings.
+* **Not standard** = code (Python, `Execute Code` actions, formulas in Studio, QWeb edits), a third-party module, a
   custom module.
+* **No Studio on the Standard plan.** Never offer it there: give a workaround, or say what the Custom plan would add.
 * **Version**: look for it in the conversation, then in `project-history.md` (`Context`). Still unknown →
-  ask it once, with the hosting (Online, Odoo.sh, On-Premise), before naming any feature.
+  ask it once, with the hosting (Online, Odoo.sh, On-Premise) and the plan (Standard, Custom), before naming any
+  feature.
 * **Sources**: docs `github.com/odoo/documentation` branch `<version>` (or odoo.com/documentation),
   source `github.com/odoo/odoo` branch `<version>`. A feature not found there for that version is not
   offered as standard.
+* **Check fast**: `scripts/odoo_source.py` looks in a local clone of the source: `where` (is this module Community,
+  Enterprise or absent?), `find` (by name), `setting` (options of the Settings app). No clone → read the branch on
+  GitHub or the docs. Neither reachable → the option is marked `unverified`.
 
 ## Workflow
 
@@ -44,8 +53,9 @@ its plan.
 2. **Separate need and solution.** If the requested solution does not serve the need well, say so.
 3. **Offer 2 or 3 options**, standard first, each verified in the version's sources. If the request
    itself is standard and fits, it is one of the options.
-4. **No good standard?** Say it plainly; don't force a weak alternative. Development is justified only
-   when no standard option covers an essential need, with that reason written.
+4. **Plain settings are not enough?** Say it plainly and show a decision card, A standard or workaround, B Studio,
+   C development, with one recommendation: [references/decision-card.md](references/decision-card.md). Development
+   is justified only when no standard option covers an essential need, with that reason written.
 
 ## Output
 
@@ -53,12 +63,11 @@ its plan.
 Need       You want <X> so that <Y>.
 Options    1. <standard option> — <menu path or setting> — covers <all | part: what is missing>
            2. <standard option> — …
-           3. <Studio | dev> — <what> — only if 1 and 2 don't cover the need
 Source     <doc page or source file, version>
-Verdict    Standard: option n | Not standard: <Studio | dev> — <why no standard covers the need>
+Verdict    Standard: option n | Not enough → decision card A / B / C
 ```
 
-Plain how-to → just the answer, the menu path and the source line. No effort or hours comparison.
+Plain how-to → just the answer, the menu path and the source line. Effort appears only on a decision card.
 
 ## Rules
 
@@ -70,5 +79,8 @@ Plain how-to → just the answer, the menu path and the source line. No effort o
 
 ## Changelog
 
+- v5 — Studio is standard on the Custom plan, impossible on the Standard plan; decision card A/B/C; script to
+  check a feature in the source (decision card and script from the QuickStart team).
+- v4.0 (description only) — trigger phrases in English and French.
 - v1 — created: need before solution, 2–3 standard options checked in the version's sources, dev only for
   an uncovered essential need; version asked once if not found. Replaces the challenge part of `odoo-impl-plan-and-challenge`.

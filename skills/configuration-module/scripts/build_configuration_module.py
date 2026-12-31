@@ -41,12 +41,34 @@ def check_model(where, model):
                     "(customisation: gap-to-spec; users: created by the consultant)")
 
 
+def keep_functions(module, owned, before):
+    """XML that gives each record a second external ID, `__import__.<module>_<id>`, owned by no module.
+
+    Odoo deletes the records of an uninstalled module only when no other external ID points to them: with this one
+    the module can be uninstalled and its records stay. `before` is the reverse, run first: when the module comes
+    back after an uninstall, it finds its own records again instead of creating them twice.
+    """
+    odoo = ET.Element("odoo")
+    for own, model in owned:
+        mine, neutral = f"{module}.{own}", f"__import__.{module}_{own}"
+        new, old = (mine, neutral) if before else (neutral, mine)
+        call = f"[{{'xml_id': '{new}', 'record': obj(ref('{old}')), 'noupdate': {not before}}}]"
+        if before:
+            call += (f" if ref('{old}', raise_if_not_found=False)"
+                     f" and not ref('{new}', raise_if_not_found=False) else []")
+        fn = ET.SubElement(odoo, "function", {"model": "ir.model.data", "name": "_update_xmlids"})
+        ET.SubElement(fn, "value", {"model": model, "eval": call})
+    ET.indent(odoo, space="    ")
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(odoo, encoding="unicode") + "\n"
+
+
 class Builder:
     def __init__(self, spec, base):
         self.spec, self.base = spec, base
         self.module = spec.get("module", "")
         self.depends = spec.get("depends") or []
         self.known = set()      # own XML IDs already defined, in order
+        self.owned = []         # (own XML ID, model) of the records that must survive an uninstall
         self.report = []
 
     def ref(self, where, value):
@@ -117,6 +139,14 @@ class Builder:
                                          "eval": "[ref('settings')]"})
         self.known.add("settings")
 
+    @staticmethod
+    def protect(data, xml_id, on):
+        module, name = xml_id.split(".", 1)
+        fn = ET.SubElement(data, "function", {"model": "ir.model.data", "name": "write"})
+        ET.SubElement(fn, "value", {"model": "ir.model.data",
+                                    "search": f"[('module', '=', '{module}'), ('name', '=', '{name}')]"})
+        ET.SubElement(fn, "value", {"eval": f"{{'noupdate': {on}}}"})
+
     def record(self, data, item, n):
         own, foreign = item.get("id"), item.get("update")
         where = own or foreign or f"record #{n}"
@@ -140,11 +170,19 @@ class Builder:
                 raise Error(f"{where}: add '{foreign.split('.')[0]}' to 'depends'")
         if item.get("why"):
             data.append(ET.Comment(f" {str(item['why']).replace('--', '- -')} "))
+        # Odoo marks many standard records "do not update": without this, a second version of the module would
+        # silently leave them as they are. Protected again afterwards, so that an app update keeps the setting.
+        unlock = foreign and self.spec.get("kind", "configuration") == "configuration"
+        if unlock:
+            self.protect(data, foreign, False)
         rec = ET.SubElement(data, "record", {"id": own or foreign, "model": model})
         for name, value in fields.items():
             self.field(rec, where, name, value)
+        if unlock:
+            self.protect(data, foreign, True)
         if own:
             self.known.add(own)
+            self.owned.append((own, model))
         self.report.append(f"{'CREATE ' if own else 'UPDATE '}  {model}  {where}  "
                            f"({', '.join(fields)}){'  <- ' + item['why'] if item.get('why') else ''}")
 
@@ -172,6 +210,7 @@ class Builder:
             if row[pos] in self.known:
                 raise Error(f"csv {model} row {i}: duplicate id {row[pos]!r}")
             self.known.add(row[pos])
+            self.owned.append((row[pos], model))
         name = f"data/{model}.csv"
         with (target / name).open("w", encoding="utf-8", newline="") as fh:
             csv.writer(fh).writerows(rows)
@@ -217,6 +256,13 @@ class Builder:
             files.append("data/configuration.xml")
         for item in s.get("csv") or []:
             csv_files.append(self.csv_file(target, item))
+        last = []
+        if self.owned:
+            for name, before in (("find_records", True), ("keep_records", False)):
+                (target / "data" / f"{name}.xml").write_text(keep_functions(self.module, self.owned, before),
+                                                             encoding="utf-8")
+            files.insert(0, "data/find_records.xml")
+            last = ["data/keep_records.xml"]
         (target / "__init__.py").write_text("", encoding="utf-8")
         manifest = {
             "name": s.get("title", self.module),
@@ -224,13 +270,13 @@ class Builder:
             "category": "Customizations",
             "author": s.get("author", ""),
             "depends": self.depends,
-            "data": files + (csv_files if kind == "configuration" else []),
+            "data": files + (csv_files + last if kind == "configuration" or not csv_files else []),
             "installable": True,
             "application": False,
             "license": "OEEL-1",
         }
         if kind == "data" and csv_files:
-            manifest["init_xml"] = csv_files  # loaded as noupdate: a re-import keeps the client's edits
+            manifest["init_xml"] = csv_files + last  # loaded as noupdate: a re-import keeps the client's edits
         (target / "__manifest__.py").write_text(
             pprint.pformat(manifest, sort_dicts=False, width=100) + "\n", encoding="utf-8")
         zip_path = Path(out_dir) / f"{self.module}.zip"

@@ -1,9 +1,14 @@
 ---
 name: meeting-follow-up
 description:
-    "Turns a client meeting transcript or notes into its follow-up: minutes with decisions, to-dos, open
-    questions and next meeting, and the follow-up email to the client. Use whenever a meeting transcript,
-    AI meeting notes or the consultant's raw notes are given on an Odoo project."
+    "Use as soon as the user gives or mentions a client meeting: a transcript, Gemini or Teams notes,
+    rough notes, or asks for the minutes, a recap or the follow-up email after a meeting. Triggers:
+    'here are the meeting notes', 'write the follow-up email', 'fais le CR', 'voici les notes de la
+    réunion', 'voici le transcript', 'fais le mail de suivi', 'résume le meeting', 'qu'est-ce qu'on a
+    décidé'. Produces only what is asked (minutes, email, or both), in the user's own style when known.
+    Not for the kick-off meeting (kickoff), nor for an email unrelated to a meeting."
+metadata:
+    version: "4.0"
 ---
 
 # Meeting follow-up
@@ -19,15 +24,28 @@ disagree.
 
 ---
 
-## Deliverables, in this order
+## What to produce
 
-1. **Minutes**: `minutes-<topic>-<YYYY-MM-DD>.md`, internal, in the team's language.
-2. **Follow-up email** to the client, in the client's language, under 200 words. A draft the consultant
-   copies.
-3. **Points of attention** for the consultant.
-4. **History entries**, suggested by `project-history` in its block at the end of the answer.
+**Only what is asked.** "Write the follow-up email" → the email, not the minutes. "Fais le CR" → the minutes.
+Notes with no request → the minutes and a draft email. In every case, end with the points the consultant
+must know (a contradiction, a doubtful figure) and the entries `project-history` suggests, if any.
 
-## Minutes structure
+## The consultant's style comes first
+
+The email goes out under their name, so it must sound like them. Take the style from, in this order:
+
+1. what they ask for now;
+2. their preferences: personal instructions, or a past email they give as a model;
+3. the defaults below.
+
+No preference known → write with the defaults, and offer once to follow a past email of theirs. Never tell them
+their format is wrong; never bring a default back once they have changed it.
+
+**Defaults, all of them free to change**: email in the client's language, short (about 200 words), decisions
+then to-dos then next meeting; minutes in the team's language, saved as `minutes-<topic>-<YYYY-MM-DD>.md`,
+with the sections below.
+
+## Default sections of the minutes
 
 ```
 # <Topic> — <date> (<participants>)
@@ -42,9 +60,9 @@ disagree.
 ## Next meeting       date, time, topic, who must attend, what to prepare
 ```
 
-Sections with nothing to say are left out.
+Drop, add, rename or reorder sections as the meeting or the consultant needs.
 
-## Rules
+## What does not change, whatever the style
 
 * **What counts as a decision** is set by the decision test of `project-history`. What fails it is an open
   question or a change request.
@@ -54,11 +72,14 @@ Sections with nothing to say are left out.
   names instead of guessing.
 * **What the consultant told the client** (a recommendation, a warning) is in the minutes: it protects the
   project when the topic comes back.
-* **The email holds only what the client must confirm or do**: decisions, their to-dos, the next meeting.
-  Internal to-dos, budget and doubts stay out.
+* **Nothing internal in the email**: team to-dos, budget and doubts stay out, unless the consultant asks for
+  them.
+* **Nothing invented**: a missing date or name is `[to complete]`. The email is a draft; the consultant sends it.
 
 ## Changelog
 
+- v4 — produces only what is asked; the consultant's style before the default format; description with the
+  phrases that start the skill, in English and French.
 - v3 — renamed from `odoo-impl-meeting-follow-up`; decision test and history entries left to
   `project-history`; needs routed to `functional-technical-challenge`.
 - v2 — standalone, minutes saved with the project.

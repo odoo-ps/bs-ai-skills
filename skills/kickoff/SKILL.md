@@ -1,11 +1,15 @@
 ---
 name: kickoff
 description:
-    "Prepares and debriefs the kick-off of an Odoo project. Before: from the sales task, its comments and
-    the sales meeting transcript, plus web research on the company, writes the consultant's kick-off
-    questionnaire. After: from the kick-off transcript, draws the flow whiteboard (decisions in green, open
-    points in red) and proposes the phasing, budget and timeline as a roadmap slide. Use when a sales task
-    is received, when a kick-off transcript is available, or when a phasing or roadmap is asked for."
+    "Use at the start of an Odoo project, before or after the kick-off (KO, KO1). Before: the user gives
+    a sales task, a qualification or sales notes, or asks for the kick-off questions; researches the
+    company and writes the questionnaire. After: the user gives the kick-off transcript or notes, or
+    asks what is still missing, for the flow whiteboard, a phasing, a planning, a roadmap or a budget split. Triggers: 'prepare
+    the kick-off', 'here is the sales task', 'propose a phasing', 'prépare le kick-off', 'les questions
+    du KO', 'voici la tâche du sales', 'voici le transcript du KO', 'qu'est-ce qu'il manque pour le phasing', 'dessine les flux', 'fais le
+    phasing', 'fais la roadmap'. Not for later meetings (meeting-follow-up)."
+metadata:
+    version: "5.0"
 ---
 
 # Kick-off
@@ -21,6 +25,9 @@ project is cut into phases, hours and dates.
 
 ---
 
+**Defaults, not obligations.** Do only the part that is asked (just the questions, just the phasing). The structure of the
+questionnaire, the board and the slide are starting points. What the consultant asks for, or usually does, wins over them.
+
 ## Step 1 — Before the kick-off: the questionnaire
 
 **Input**: the sales task, its comments, the sales meeting transcript if there is one.
@@ -28,21 +35,25 @@ project is cut into phases, hours and dates.
 1. Extract what was sold and said: apps, hours, users, entities and sites, deadlines and what drives them,
    integrations, promises made by sales.
 2. Research the company on the web: [references/company-research.md](references/company-research.md).
-3. Write the questionnaire: [references/questionnaire.md](references/questionnaire.md).
+3. List what is specific to the trade, then write the questionnaire in everyday words, without Odoo vocabulary:
+   [references/question-starters.md](references/question-starters.md) for the questions,
+   [references/questionnaire.md](references/questionnaire.md) for the structure.
 4. Tell the consultant, separately, what looks under-sold or risky (a flow needs an app that was not sold,
    a deadline does not fit the hours). Never in a client document.
-5. No `project-history.md` yet → `project-history` creates it, with the Odoo version, the hosting and the
-   LLM providers the client approved. Unknown → they become questions for the kick-off.
+5. No `project-history.md` yet → `project-history` creates it, with the Odoo version, the hosting, the plan (Standard
+   or Custom: it decides whether Studio exists) and the LLM providers the client approved. Unknown → they become questions for the kick-off.
 
 ## Step 2 — After the kick-off: whiteboard and roadmap
 
 **Input**: the kick-off transcript or notes.
 
-1. Write the minutes with `meeting-follow-up`.
-2. Draw the flow whiteboard: [references/flow-whiteboard.md](references/flow-whiteboard.md).
-3. Propose the phasing, budget and timeline, and build the slide:
-   [references/roadmap.md](references/roadmap.md).
-4. List the open points (red on the board) with who answers and by when: they are the next meeting's
+1. Write the minutes with `meeting-follow-up`, if they are wanted.
+2. Compare the notes with the questionnaire: what is answered, missing, blocking, tricky, and which documents the
+   client must prepare: [references/analysis.md](references/analysis.md).
+3. Draw the flow whiteboard: [references/flow-whiteboard.md](references/flow-whiteboard.md).
+4. Propose the phasing, budget and timeline, and build the slide:
+   [references/roadmap.md](references/roadmap.md). Marked PROVISIONAL while a point blocks.
+5. List the open points (red on the board) with who answers and by when: they are the next meeting's
    agenda.
 
 ## Rules
@@ -59,6 +70,9 @@ project is cut into phases, hours and dates.
 
 ## Changelog
 
+- v5 — trade first and everyday words, question starters per activity, analysis of what is missing, PROVISIONAL
+  phasing (method from the QuickStart team).
+- v4 — each part can be asked alone; formats are defaults; description with trigger phrases.
 - v3 — renamed from `odoo-impl-kickoff`; aligned on `project-history` and
   `functional-technical-challenge`.
 - v2 — two steps: questionnaire (with web research), then whiteboard and roadmap slide.

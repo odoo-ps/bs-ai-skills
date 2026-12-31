@@ -10,8 +10,8 @@ File: `kickoff-questionnaire.md`, with the company research summary on top.
 ## Structure
 
 1. **Company and organisation**: who does what, users at launch and later, entities, sites.
-2. **Current tools and data**: what system today, what data will be migrated, who prepares it; Odoo version
-   and hosting if not known; which LLM providers the client agrees to besides Gemini.
+2. **Current tools and data**: what system today, what data will be migrated, who prepares it; Odoo version,
+   hosting and plan (Standard or Custom) if not known; which LLM providers the client agrees to besides Gemini.
 3. **One section per business flow sold**, in flow order, not app order (e.g. quote to sale, sale to
    cash, procure to stock, production, accounting and tax).
 4. **Priorities, pain points and deadlines**: what must work on day one, what drives the go-live date,
@@ -22,6 +22,8 @@ File: `kickoff-questionnaire.md`, with the company research summary on top.
 
 ## Rules
 
+* Questions are written in the client's words: [question-starters.md](question-starters.md).
+* Number them (2.3 = section 2, question 3): the analysis after the meeting refers to these numbers.
 * Each section opens with the **assumptions already known** (sales task, sales transcript, research), to
   confirm or correct. The client is never asked what they already told us.
 * Open questions first ("walk us through a typical order"), closed questions to settle a choice.

@@ -19,11 +19,21 @@ Folder name = `name:` in the frontmatter, lowercase with hyphens.
 
 ## SKILL.md
 
-1. **Frontmatter**: `name`, and a `description` that says what it produces, then "Use when…" with the words a
-   consultant would use. The description alone decides when the skill is loaded.
+1. **Frontmatter**: `name`, `metadata.version` and a `description`. The description alone decides when the skill
+   is opened, so write it in this order, under 1,024 characters:
+   * **when**, first: "Use when the user gives… or asks for…";
+   * what it produces, in one sentence;
+   * `Triggers:` the sentences a consultant really types, in English and in French;
+   * `Not for` the neighbouring cases, with the name of the skill that covers them.
 2. **Main objective**: why the skill exists, in a few lines.
 3. **Works with**: the skills before, after and beside it.
 4. **Workflow**, **Rules**, **Changelog** (newest version first, with the reason).
+
+## Guide, do not constrain
+
+Separate what is **fixed** (facts, security, client data) from what is a **default** (format, length, sections,
+file names), and say that the user's request and preferences win over the defaults. Each deliverable can be
+asked alone.
 
 ## Style
 
@@ -34,4 +44,5 @@ Folder name = `name:` in the frontmatter, lowercase with hyphens.
 ## When you change something
 
 * Renaming a skill → search the old name in every `SKILL.md` and in the README.
-* New skill → add it to the README: diagram, "Which skill do I need?", "Who owns what", "Project files".
+* New skill → add it to the README, `AGENTS.example.md` and `TRIGGER-TESTS.md`.
+* Description changed → run the trigger tests again.

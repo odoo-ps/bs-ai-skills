@@ -64,6 +64,27 @@ validated before they come here: this skill does not correct client data.
 * Missing `depends` are installed first, without asking.
 * Any error cancels the whole file, with the record at fault in the message.
 
+## External IDs and uninstall
+
+Tested on Odoo 20.0 Community: import, uninstall, then update of the app.
+
+| External ID of a new record | Module uninstalled | App (`stock`) updated |
+|---|---|---|
+| `acme_config.loc_q` only | **deleted** | kept |
+| `stock.loc_q`, prefix of an existing module | kept | **deleted**: Odoo removes what its own files no longer contain |
+| `acme_config.loc_q` and `__import__.acme_config_loc_q` (this script) | kept | kept |
+
+`__import__` is the prefix Odoo itself gives to records imported from Excel. The script adds two files:
+
+* `keep_records.xml`, loaded last: gives each record its second ID;
+* `find_records.xml`, loaded first: if the module comes back after an uninstall, it takes its records back instead of
+  creating duplicates. That import rewrites them: changes made by the client in between are lost, `kind: data` included.
+
+Changes to standard records (`update`) are written even when Odoo marks the record "do not update", then protected
+from the next update of the app. With `kind: data` they are written at the first import only.
+
+On another version than 20.0, repeat the uninstall test on the local database before relying on it.
+
 ## If the script cannot run
 
 Give the consultant the same content as a click-by-click guide (app ‣ menu ‣ field ‣ value). Do not write

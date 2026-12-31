@@ -111,11 +111,23 @@ def build(spec, out_dir, make_zip):
     xml = '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(odoo, encoding="unicode") + "\n"
     ET.fromstring(xml.split("\n", 1)[1])  # round-trip check
 
+    # A second external ID, `__import__.<module>_<id>`, that no module owns: Odoo then keeps the articles when the
+    # module is uninstalled.
+    keep = ET.Element("odoo")
+    for art_id in sorted(ids):
+        fn = ET.SubElement(keep, "function", {"model": "ir.model.data", "name": "_update_xmlids"})
+        ET.SubElement(fn, "value", {"model": "knowledge.article", "eval":
+                      f"[{{'xml_id': '__import__.{module}_{art_id}', 'record': obj(ref('{module}.{art_id}')), "
+                      "'noupdate': True}]"})
+    ET.indent(keep, space="    ")
+
     target = Path(out_dir) / module
     if target.exists():
         shutil.rmtree(target)
     (target / "data").mkdir(parents=True)
     (target / "data" / "knowledge_articles.xml").write_text(xml, encoding="utf-8")
+    (target / "data" / "keep_records.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(keep, encoding="unicode") + "\n", encoding="utf-8")
     (target / "__init__.py").write_text("", encoding="utf-8")
     manifest = {
         "name": spec.get("title", module),
@@ -124,7 +136,7 @@ def build(spec, out_dir, make_zip):
         "category": "Productivity/Knowledge",
         "author": spec.get("author", ""),
         "depends": ["knowledge"],
-        "data": ["data/knowledge_articles.xml"],
+        "data": ["data/knowledge_articles.xml", "data/keep_records.xml"],
         "installable": True,
         "application": False,
         "license": "OEEL-1",

@@ -51,6 +51,7 @@ acme_sop_knowledge/
   __init__.py
   __manifest__.py        depends on 'knowledge' only; data module, no Python code
   data/knowledge_articles.xml
+  data/keep_records.xml          keeps the articles if the module is uninstalled
 ```
 
 * All records are `knowledge.article`, inside `<data noupdate="1">`: once imported, a later upgrade of
@@ -74,4 +75,7 @@ already imported, edit it in Knowledge: the module does not overwrite it.
 * Import: **Apps ‣ Import Module** (developer mode), on the local database first, then the client's test
   database, then production. Leave **Force init** unticked. Check the tree and a few articles each time.
 * The Knowledge app must be installed before the import.
-* ⚠️ Never uninstall the module: it would delete the articles it created, with every later edit.
+* **Uninstalling**: the articles stay, with the client's edits, because each one also has an external ID that no
+  module owns (`__import__.…`). Only for modules built with skill version 5.1 or later: an older one deletes its
+  articles. Try it on the test database first. Do not import the module again afterwards: the articles would be
+  created a second time.

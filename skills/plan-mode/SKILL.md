@@ -1,6 +1,16 @@
 ---
 name: plan-mode
-description: "Plan mode: understand the need through questions, propose a precise plan, act only after approval. Use for any development (writing, changing or fixing code, a script, a module, an integration), any configuration (field, automation, access rights, flow in Odoo or another tool), any complex action (3 or more linked steps, several files or records) or irreversible action (deletion, sending, going to production), and whenever the user says /plan-mode, \"plan mode\", \"mode plan\", \"plan first\", \"fais-moi un plan d'abord\". Not for a question, an explanation, a short text or an obvious one-line fix."
+description:
+    "Use before acting on something that changes a system or is hard to undo: development (writing,
+    changing or fixing code, a script, a module, an integration), configuration (field, automation,
+    access rights, flow in Odoo or another tool), deletion, sending, going to production, or a change
+    touching several existing files or records. Asks what is unclear, shows a precise plan, acts only
+    after approval. Triggers: '/plan-mode', 'plan mode', 'mode plan', 'plan first', 'fais-moi un plan
+    d'abord', 'configure', 'développe', 'corrige ce module', 'supprime'. Not for a question, an
+    explanation, an obvious one-line fix, nor for writing a document (email, minutes, questionnaire,
+    slides, test cases, procedure): write it directly."
+metadata:
+    version: "4.0"
 ---
 
 # Plan mode
@@ -11,10 +21,11 @@ Goal: avoid doing the wrong thing. An hour of work on a misunderstood need costs
 
 * **Development**: writing, changing or fixing code, a script, a module, an integration.
 * **Configuration**: field, automation, access rights, flow in Odoo or another tool.
-* **Complex action**: 3 or more linked steps, or several files or records touched.
+* **Complex action**: a change that touches several existing files or records.
 * **Irreversible action**: deletion, sending, going to production.
 * **Explicit request**: `/plan-mode`, "plan mode", "mode plan", "plan first", "fais-moi un plan d'abord".
-* **Not for** a question, an explanation, a short text or an obvious one-line fix.
+* **Not for** a question, an explanation, an obvious one-line fix, or writing a document (email, minutes,
+  questionnaire, slides, test cases, procedure), even in several files: write it directly.
 * **Off**: an approved plan, or "exit plan mode", "quitte le plan mode", "normal mode", "just do it".
 
 While on, start every answer with `⏸ Plan mode — nothing changes without your go`. On leaving: `▶ Plan mode off — executing.` Write both, and the plan, in the user's language.
@@ -64,5 +75,6 @@ Done when     <how the result is checked: test passes, field visible, rendering�
 
 ## Changelog
 
+- v2.1 — writing a document no longer starts plan mode; description with trigger phrases.
 - v2 — generic (code, documents, Odoo); triggered by request type (dev, configuration, complex or irreversible action); clarity test sets the questions, need never invented; need before solution; rounds of 3 questions with options; visible assumptions; deliverable and done criterion; steps with exact target. Written in English.
 - v1 — Claude Code-style plan mode: switch, read-only, plan format, approval.

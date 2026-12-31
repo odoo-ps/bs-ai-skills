@@ -1,10 +1,15 @@
 ---
 name: project-handover
 description:
-    "Prepares an Odoo project for whoever takes over: a client-safe decision record (every final decision
-    and why it was taken), an internal handover note, and the list of files that can be shared. Use when a
-    project or a phase goes live and passes to support, or when the project files are about to be shared
-    with the client, support or another consultant."
+    "Use when a project or its files change hands: go-live, move to support, another consultant takes
+    over, or files are about to be shared with the client. Writes the decision record the client can
+    read (final decisions and why), an internal handover note, and the list of files that can be shared.
+    Triggers: 'hand over the project', 'we go live', 'share the project with the client', 'prépare la
+    passation', 'on passe au support', 'le projet est live', 'transfère le projet à un collègue',
+    'résumé des décisions pour le client'. Not for logging a decision during the project (project-
+    history)."
+metadata:
+    version: "4.0"
 ---
 
 # Project handover
@@ -28,6 +33,9 @@ works as it does, without digging through the history.
 2. **Handover note**: `internal-handover-note.txt`, in the team's language, only for support or another
    consultant.
 3. **Sharing check**: the list of project files, each marked shareable or internal.
+
+**Defaults, not obligations.** Layout and length are free, and each deliverable can be asked alone. What never changes: only final
+decisions, nobody blamed, nothing internal in what the client reads. What the consultant asks for, or usually does, wins over them.
 
 ## Workflow
 
@@ -57,6 +65,7 @@ phase. Facts only: no judgment about people.
 
 ## Changelog
 
+- v4 — each deliverable can be asked alone; layout is a default; description with trigger phrases.
 - v3 — renamed from `odoo-impl-project-handover`; built from the `project-history.md` log
   (`Supersedes` / `Answers`); writing rules moved to `references/`.
 - v2 — built from the project's running record.
