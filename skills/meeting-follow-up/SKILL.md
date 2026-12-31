@@ -8,7 +8,7 @@ description:
     décidé'. Produces only what is asked (minutes, email, or both), in the user's own style when known.
     Not for the kick-off meeting (kickoff), nor for an email unrelated to a meeting."
 metadata:
-    version: "4.0"
+    version: "4.1"
 ---
 
 # Meeting follow-up
@@ -29,6 +29,9 @@ disagree.
 **Only what is asked.** "Write the follow-up email" → the email, not the minutes. "Fais le CR" → the minutes.
 Notes with no request → the minutes and a draft email. In every case, end with the points the consultant
 must know (a contradiction, a doubtful figure) and the entries `project-history` suggests, if any.
+
+**A flow changed in the meeting?** Offer to update the flow whiteboard (`kickoff`, step 2), so that the board always
+shows the current version.
 
 ## The consultant's style comes first
 
@@ -78,6 +81,7 @@ Drop, add, rename or reorder sections as the meeting or the consultant needs.
 
 ## Changelog
 
+- v4.1 — offers to update the flow whiteboard when a flow changed.
 - v4 — produces only what is asked; the consultant's style before the default format; description with the
   phrases that start the skill, in English and French.
 - v3 — renamed from `odoo-impl-meeting-follow-up`; decision test and history entries left to

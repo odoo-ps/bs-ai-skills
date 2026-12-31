@@ -11,7 +11,7 @@ description:
     client data files (data-import), custom fields, views or code (gap-to-spec), nor for articles
     (knowledge-documentation)."
 metadata:
-    version: "5.1"
+    version: "6.0"
 ---
 
 # Configuration module
@@ -69,7 +69,11 @@ records all stay. [How and why](references/module-format.md#external-ids-and-uni
    [references/module-format.md](references/module-format.md).
 4. **Import on the local database** of the same version, check each record on screen, and fix the JSON until
    it is right. A module that has not been imported locally is never delivered.
-5. **Deliver** the zip with the delivery note. The consultant imports it: test database, then
+5. **Several modules? Bundle them**: one zip to import, `<client>_config_all.zip`:
+   `python3 scripts/bundle_modules.py <client>_config_all.zip <module>.zip <module>.zip …`. Do it whenever a session or
+   a phase gives more than one module, the Knowledge module included, and rebuild it when one of them changes. Import
+   the bundle locally too. [How it works](references/module-format.md#one-zip-for-everything)
+6. **Deliver** the bundle with one delivery note, and the separate zips for a later correction of a single flow. The consultant imports it: test database, then
    `testing-stories`, then production. This skill never imports into a client database.
 
 ## Delivery note
@@ -86,8 +90,8 @@ Imported      local <date> · test <date> · production <date>
 
 ## Rules
 
-* **One module per flow**, named `<client>_config_<flow>`. A module nobody can read in five minutes is too
-  big.
+* **One module per flow, one zip to import.** Modules are named `<client>_config_<flow>` and stay small enough to
+  read in five minutes; the bundle spares the consultant the repeated imports.
 * **Every record says why**: its `why` holds the `D-nn` entry.
 * **Missing apps are installed automatically by the import**, which can change what the client pays. Check
   that every app in `depends` is installed on the target, or agreed.
@@ -98,6 +102,7 @@ Imported      local <date> · test <date> · production <date>
 
 ## Changelog
 
+- v6 — `bundle_modules.py`: all the modules of a project in one zip, a single import.
 - v5.1 — records survive the uninstall of the module (second external ID, tested on Odoo 20.0); a new version now
   really updates standard records, which Odoo used to skip without a message.
 - v5 — check the plan before importing a module, with a fallback; client files go to `data-import`.

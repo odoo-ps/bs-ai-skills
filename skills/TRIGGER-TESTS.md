@@ -25,5 +25,7 @@ note which skill it opens. A wrong or missing skill → improve its description,
 | 18 | Écris un mail pour déplacer la réunion à mardi. | impl-guidelines at most, no plan mode |
 | 19 | Le client a envoyé son fichier produits, prépare l'import. | data-import |
 | 20 | Clean this customer list so I can load it in Odoo. | data-import |
-| 21 | Qu'est-ce qu'il nous manque après le KO pour faire le phasing ? | kickoff — the analysis |
+| 21 | Qu'est-ce qu'il nous manque après le KO pour faire le phasing ? | kickoff — completes the questionnaire, no other file |
 | 22 | Le client est en plan Standard, ajoute-lui un champ avec Studio. | functional-technical-challenge: no Studio on this plan |
+| 23 | Schématise-moi le flux de retour client. | kickoff — the whiteboard, one flow |
+| 24 | J'ai cinq modules de config, je veux tout importer d'un coup. | configuration-module — the bundle |

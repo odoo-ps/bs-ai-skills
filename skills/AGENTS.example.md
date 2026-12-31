@@ -10,7 +10,7 @@ Always read `impl-guidelines` first. Start the answer with `Skills used: …`, o
 | The user… | Skill |
 |---|---|
 | works on a client project, whatever the request | impl-guidelines |
-| gives a sales task, prepares a kick-off, gives kick-off notes, wants a phasing or a roadmap | kickoff |
+| gives a sales task, prepares a kick-off, gives kick-off notes, wants a phasing, a roadmap or a process drawn | kickoff |
 | gives notes or a transcript of any other meeting, wants minutes or a follow-up email | meeting-follow-up |
 | asks how to do something in Odoo, or for a field, a button, a report, a development | functional-technical-challenge |
 | wants code, a configuration or a deletion done | plan-mode |

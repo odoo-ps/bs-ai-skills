@@ -266,6 +266,7 @@ class Builder:
         (target / "__init__.py").write_text("", encoding="utf-8")
         manifest = {
             "name": s.get("title", self.module),
+            "summary": f"Configuration for Odoo {s['odoo_version']}",  # read by bundle_modules.py
             "version": s["version"],
             "category": "Customizations",
             "author": s.get("author", ""),

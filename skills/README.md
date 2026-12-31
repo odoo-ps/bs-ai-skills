@@ -36,10 +36,11 @@ project from the kick-off to the handover to support.
 | a decision, a change request, a "why did we do this?" | [project-history](project-history/SKILL.md) | a dated, sourced entry in `project-history.md`, or the reason behind a past one |
 | "how do I do X?", "add a field", "we need a button" | [functional-technical-challenge](functional-technical-challenge/SKILL.md) | the real need, 2–3 options, standard first; a decision card A/B/C when settings are not enough |
 | something to build, configure or change | [plan-mode](plan-mode/SKILL.md) | a precise plan to approve before anything moves |
-| a new project (sales task) | [kickoff](kickoff/SKILL.md) | company research and kick-off questionnaire |
-| a kick-off transcript | [kickoff](kickoff/SKILL.md) | what is still missing, flow whiteboard, phasing, budget and timeline slide |
+| a new project (sales task) | [kickoff](kickoff/SKILL.md) | company research and kick-off questionnaire (Excel) |
+| a kick-off transcript | [kickoff](kickoff/SKILL.md) | the same questionnaire completed, flow whiteboard and roadmap (HTML) |
+| a process to draw, at any time | [kickoff](kickoff/SKILL.md) | a readable board: one band per flow, path of the goods |
 | any meeting transcript or notes | [meeting-follow-up](meeting-follow-up/SKILL.md) | minutes and the email to the client |
-| an approved standard configuration | [configuration-module](configuration-module/SKILL.md) | an importable module (.zip) |
+| an approved standard configuration | [configuration-module](configuration-module/SKILL.md) | an importable module (.zip) per flow, and one zip with all of them |
 | client files to load into Odoo | [data-import](data-import/SKILL.md) | one tested Excel, sheet by sheet, and the questions for the client |
 | a development chosen | [gap-to-spec](gap-to-spec/SKILL.md) | gap card, then the functional spec for development |
 | a flow to validate, a finished spec | [testing-stories](testing-stories/SKILL.md) | the test cases, as a spreadsheet for the client |
@@ -78,10 +79,10 @@ When two skills could answer, this decides. A skill never redoes another one's j
 |---|---|---|
 | `project-history.md` | `project-history` | no |
 | `minutes-<topic>-<date>.md` | `meeting-follow-up` | no |
-| `kickoff-questionnaire.md` | `kickoff` | no |
-| flow whiteboard, `roadmap.pptx` | `kickoff` | yes |
+| `kickoff-questionnaire.xlsx` (questions, then answers) | `kickoff` | no |
+| `flows-<client>.html`, `roadmap-<client>.html` | `kickoff` | yes |
 | `gap-<nn>-….md`, `spec-gap-<nn>-….md` | `gap-to-spec` | no |
-| `<client>_config_<flow>.zip` | `configuration-module` | yes |
+| `<client>_config_<flow>.zip`, `<client>_config_all.zip` | `configuration-module` | yes |
 | `imports-<client>.xlsx` | `data-import` | yes |
 | `testing-stories-<flow>.xlsx` | `testing-stories` | yes |
 | `<client>_sop_knowledge.zip` | `knowledge-documentation` | yes |
@@ -97,7 +98,6 @@ mkdir -p ~/.claude/skills
 for s in skills/*/; do ln -sfn "$PWD/${s%/}" ~/.claude/skills/"$(basename "$s")"; done
 ```
 
-Scripts need Python 3. `kickoff` also needs `python-pptx`, `testing-stories` and `data-import` need
-`openpyxl`. `data-import` also tests its file on a local Odoo when there is one.
+Scripts need Python 3. `kickoff`, `testing-stories` and `data-import` need `openpyxl`. `data-import` also tests its file on a local Odoo when there is one.
 
 To add or change a skill, read [AUTHORING.md](AUTHORING.md).

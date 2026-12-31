@@ -64,6 +64,22 @@ validated before they come here: this skill does not correct client data.
 * Missing `depends` are installed first, without asking.
 * Any error cancels the whole file, with the record at fault in the message.
 
+## One zip for everything
+
+```bash
+python3 scripts/bundle_modules.py acme_config_all.zip acme_config_receipts.zip acme_config_sales.zip acme_sop_knowledge.zip
+```
+
+Odoo accepts several modules in one zip and installs them in the order of their `depends` (tested on 20.0). Each module
+keeps its name and its records: they appear one by one in Apps, and a correction can still be imported alone.
+
+The script refuses modules for different Odoo versions and two modules that give different values to the same setting or
+the same field of a standard record. A module that uses a record of another one names it in `depends`
+(`{"ref": "acme_config_receipts.loc_quarantine"}`).
+
+An error cancels the modules of the bundle, but not the Odoo apps installed on the way: check the apps the script lists
+as needed before the import.
+
 ## External IDs and uninstall
 
 Tested on Odoo 20.0 Community: import, uninstall, then update of the app.
